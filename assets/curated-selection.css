@@ -245,7 +245,7 @@
     will-change: transform, opacity;
   }
   .curated-selection__image-wrapper {
-    aspect-ratio: 3 / 4;
+    aspect-ratio: 1 / 1;
     box-shadow: 0 15px 35px rgba(0, 0, 0, 0.12), 0 5px 15px rgba(0, 0, 0, 0.05);
   }
   .curated-selection__controls {

@@ -213,18 +213,79 @@
   .preview-font-normal { font-family: 'Roboto Mono', monospace !important; font-style: normal !important; }
   .preview-font-italic { font-family: 'Kapakana', cursive !important; font-style: italic !important; padding: 0 0.15em !important; }
   .preview-font-arabic { font-family: 'The Year of Handicraft Regular', sans-serif !important; font-style: normal !important; font-size: 1.4em !important; text-transform: none !important; letter-spacing: 0 !important; }
+
+  .engraving-option.is-unavailable {
+    opacity: 0.65;
+    background: #f7f7f7;
+    border-color: rgba(0, 0, 0, 0.08);
+  }
+
+  .engraving-option.is-unavailable .engraving-option__header {
+    cursor: not-allowed;
+  }
+
+  .engraving-option.is-unavailable .engraving-option__checkbox {
+    border-color: #aaa;
+    background: #e5e5e5;
+  }
+
+  .engraving-option__badge {
+    font-size: 11px;
+    font-weight: 500;
+    color: #666;
+    margin-left: auto;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    background: #eef0f2;
+    padding: 3px 8px;
+    border-radius: 2px;
+  }
 {% endstylesheet %}
 
+{%- assign engraving_product_setting = block.settings.engraving_product -%}
+{%- assign engraving_product = block.settings.engraving_product -%}
+{%- if engraving_product == blank or engraving_product.title == blank -%}
+  {%- assign engraving_product = all_products['custom-engraving'] -%}
+{%- endif -%}
+{%- if engraving_product == blank or engraving_product.title == blank -%}
+  {%- assign engraving_product = all_products['engraving'] -%}
+{%- endif -%}
+
+{%- assign engraving_available = true -%}
+
+{%- if block.settings.is_available == false or product.tags contains 'engraving-unavailable' -%}
+  {%- assign engraving_available = false -%}
+{%- endif -%}
+
+{%- comment -%} Check if selected engraving product is Draft / Unavailable / Out of stock {%- endcomment -%}
+{%- if engraving_product_setting != blank -%}
+  {%- if engraving_product == blank or engraving_product.title == blank or engraving_product.available == false -%}
+    {%- assign engraving_available = false -%}
+  {%- endif -%}
+{%- elsif engraving_product == blank or engraving_product.available == false -%}
+  {%- assign engraving_available = false -%}
+{%- endif -%}
+
+{%- assign engraving_variant_id = engraving_product.selected_or_first_available_variant.id | default: "48572858400991" -%}
+{%- assign engraving_price_display = "+ 25.00 AED" -%}
+{%- if engraving_product != blank and engraving_product.price > 0 -%}
+  {%- capture engraving_price_display -%}+ {{ engraving_product.price | money }}{%- endcapture -%}
+{%- endif -%}
+
 {%- unless product.tags contains 'no-engraving' -%}
-<div class="engraving-option" id="engraving-{{ block.id }}"
+<div class="engraving-option{% unless engraving_available %} is-unavailable{% endunless %}" id="engraving-{{ block.id }}"
      data-engraving-block
-     data-engraving-variant-id="48572858400991"
+     data-engraving-variant-id="{{ engraving_variant_id }}"
      data-engraving-price="25.00">
   <label class="engraving-option__header">
-    <input type="checkbox" id="engraving-toggle-{{ block.id }}" class="visually-hidden" data-engraving-toggle>
+    <input type="checkbox" id="engraving-toggle-{{ block.id }}" class="visually-hidden" data-engraving-toggle {% unless engraving_available %}disabled{% endunless %}>
     <span class="engraving-option__checkbox"></span>
     <span class="engraving-option__label">Add Engraving</span>
-    <span class="engraving-option__price">+ 25.00 AED</span>
+    {%- if engraving_available -%}
+      <span class="engraving-option__price">{{ engraving_price_display }}</span>
+    {%- else -%}
+      <span class="engraving-option__badge">{{ block.settings.unavailable_text | default: 'Currently Unavailable' }}</span>
+    {%- endif -%}
   </label>
 
   <div class="engraving-option__content">
@@ -544,7 +605,27 @@
 {% schema %}
 {
   "name": "Custom Engraving",
-  "settings": [],
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "is_available",
+      "label": "Is Engraving Available?",
+      "default": true,
+      "info": "Uncheck to show 'Currently Unavailable' status on the UI and disable selection."
+    },
+    {
+      "type": "product",
+      "id": "engraving_product",
+      "label": "Engraving Product Item",
+      "info": "Select the Engraving customization product item. If set to Draft, Archived, or Out of Stock in Shopify Admin, the UI will automatically display 'Currently Unavailable'."
+    },
+    {
+      "type": "text",
+      "id": "unavailable_text",
+      "label": "Unavailable Status Text",
+      "default": "Currently Unavailable"
+    }
+  ],
   "presets": [
     {
       "name": "Custom Engraving"

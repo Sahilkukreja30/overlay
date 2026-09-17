@@ -1,3 +1,12 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "sections": {
     "overlay_hero": {
@@ -31,9 +40,7 @@
         "heading": "ALL OVER\nTHE SPRAY HOUSE",
         "description": "MADE TO BE MIXED",
         "button_label": "EXPLORE COLLECTION",
-        "button_link": "shopify://collections/all",
-        "show_marquee": true,
-        "marquee_text": "DISCOVER THE ART OF LAYERING &nbsp;&nbsp;&nbsp;•&nbsp;&nbsp;&nbsp; CRAFT YOUR SIGNATURE SCENT &nbsp;&nbsp;&nbsp;•&nbsp;&nbsp;&nbsp; MODERN FRAGRANCE HOUSE"
+        "button_link": "shopify://collections/all"
       }
     },
     "curated_selection": {
@@ -45,13 +52,7 @@
     },
     "engraving_expansion": {
       "type": "engraving-expand-parallax",
-      "settings": {
-        "bg_watermark": "CUSTOM ENGRAVING",
-        "heading": "ETCHED IN TIME",
-        "text": "<p>Experience the ultimate luxury of customization. Every bottle tells a story, and now you can etch yours forever with our bespoke engraving service.</p>",
-        "button_label": "Personalize Yours",
-        "bg_color": "#ffffff"
-      }
+      "settings": {}
     },
     "scent_layering": {
       "type": "scent-layering",
@@ -64,7 +65,8 @@
       }
     },
     "about_us": {
-      "type": "about-us"
+      "type": "about-us",
+      "settings": {}
     }
   },
   "order": [

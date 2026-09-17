@@ -33,13 +33,13 @@
             "zoom": true,
             "video_loop": false,
             "hide_variants": false,
-            "show_core_essence": false,
-            "core_essence_label": "Core Essence",
-            "core_essence_value": "Cold Iron / Concrete",
             "padding-block-start": 0,
             "padding-block-end": 0,
             "padding-inline-start": 0,
-            "padding-inline-end": 0
+            "padding-inline-end": 0,
+            "show_core_essence": false,
+            "core_essence_label": "Core Essence",
+            "core_essence_value": "Cold Iron / Concrete"
           },
           "blocks": {}
         },
@@ -70,10 +70,6 @@
             "padding-inline-end": 0
           },
           "blocks": {
-            "vendor": {
-              "type": "product-vendor",
-              "settings": {}
-            },
             "product_title_tefwj7": {
               "type": "product-title",
               "name": "t:names.title",
@@ -99,6 +95,14 @@
               },
               "blocks": {}
             },
+            "product_notes": {
+              "type": "product-notes",
+              "settings": {
+                "padding-block-start": 0,
+                "padding-block-end": 16
+              },
+              "blocks": {}
+            },
             "price_a7krng": {
               "type": "price",
               "settings": {
@@ -121,28 +125,12 @@
               },
               "blocks": {}
             },
-            "description_part": {
-              "type": "desc-redesign",
-              "settings": {}
-            },
-            "notes_part": {
-              "type": "notes-redesign",
-              "settings": {}
-            },
-            "feels_like_part": {
-              "type": "feels-like-redesign",
-              "settings": {}
-            },
-            "variant_picker_R3rGDr": {
-              "type": "variant-picker",
+            "custom_engraving_form": {
+              "type": "custom-engraving-form",
               "settings": {
-                "variant_style": "buttons",
-                "show_swatches": false,
-                "alignment": "left",
-                "padding-block-start": 12,
-                "padding-block-end": 24,
-                "padding-inline-start": 0,
-                "padding-inline-end": 0
+                "is_available": true,
+                "engraving_product": "engraving",
+                "unavailable_text": "Currently Unavailable"
               },
               "blocks": {}
             },
@@ -159,6 +147,12 @@
                 "padding-inline-end": 0
               },
               "blocks": {
+                "quantity": {
+                  "type": "quantity",
+                  "static": true,
+                  "settings": {},
+                  "blocks": {}
+                },
                 "add-to-cart": {
                   "type": "add-to-cart",
                   "static": true,
@@ -166,17 +160,48 @@
                     "style_class": "button"
                   },
                   "blocks": {}
+                },
+                "accelerated-checkout": {
+                  "type": "accelerated-checkout",
+                  "static": true,
+                  "settings": {},
+                  "blocks": {}
                 }
               },
               "block_order": []
             },
-            "custom_engraving_form": {
-              "type": "custom-engraving-form",
-              "settings": {}
+            "variant_picker_R3rGDr": {
+              "type": "variant-picker",
+              "settings": {
+                "variant_style": "buttons",
+                "show_swatches": false,
+                "alignment": "left",
+                "padding-block-start": 12,
+                "padding-block-end": 24,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0
+              },
+              "blocks": {}
             },
-            "product_notes": {
-              "type": "product-notes",
-              "settings": {}
+            "description_part": {
+              "type": "desc-redesign",
+              "settings": {},
+              "blocks": {}
+            },
+            "notes_part": {
+              "type": "notes-redesign",
+              "settings": {},
+              "blocks": {}
+            },
+            "feels_like_part": {
+              "type": "feels-like-redesign",
+              "settings": {},
+              "blocks": {}
+            },
+            "vendor": {
+              "type": "product-vendor",
+              "settings": {},
+              "blocks": {}
             }
           },
           "block_order": [
@@ -208,7 +233,8 @@
     "complete_the_set": {
       "type": "complete-the-set",
       "settings": {
-        "heading": "COLLECTOR TRILOGY"
+        "heading": "COLLECTOR TRILOGY",
+        "collection": ""
       }
     }
   },

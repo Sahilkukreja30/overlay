@@ -528,7 +528,7 @@ media-gallery.is-engraving-active .engraving-preview-wrapper {
     %}
   </div>
 
-  {%- unless selected_product.tags contains 'no-engraving' -%}
+  {%- unless selected_product.tags contains 'no-engraving' or selected_product.tags contains 'engraving-unavailable' -%}
   <div class="engraving-preview-wrapper" id="engraving-preview-wrapper">
     <div class="engraving-preview-container">
       <img src="https://cdn.shopify.com/s/files/1/0774/2894/9215/files/WhatsApp_Image_2026-05-04_at_12.30.22_AM.jpg?v=1777837890" alt="Engraving Preview" class="engraving-preview-image" width="1000" height="1000">
@@ -749,7 +749,7 @@ media-gallery.is-engraving-active .engraving-preview-wrapper {
     {%- endif -%}
   {%- endif -%}
 
-  {%- unless selected_product.tags contains 'no-engraving' -%}
+  {%- unless selected_product.tags contains 'no-engraving' or selected_product.tags contains 'engraving-unavailable' -%}
   <script>
     (function() {
       const init = () => {
