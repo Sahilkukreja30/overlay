@@ -199,15 +199,16 @@
       endif
 
       assign dots_count = visible_slide_count | default: media_list_to_show.size
-      if dots_count > 1
-        capture controls
-          render 'slideshow-controls',
-            style: 'dots',
-            item_count: dots_count,
-            class: 'card-gallery__controls'
-        endcapture
-      endif
-    %}
+    -%}
+    {%- if dots_count > 1 -%}
+      {%- capture controls -%}
+        {%- render 'slideshow-controls',
+          style: 'dots',
+          item_count: dots_count,
+          class: 'card-gallery__controls'
+        -%}
+      {%- endcapture -%}
+    {%- endif -%}
     <a
       class="contents"
       ref="cardGalleryLink"
