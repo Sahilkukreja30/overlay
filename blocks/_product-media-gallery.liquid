@@ -540,7 +540,7 @@ media-gallery.is-engraving-active .engraving-preview-wrapper {
   </div>
   {%- endunless -%}
 
-  <div class="{% unless block_settings.media_presentation == 'grid' %}desktop:hidden{% endunless %}">
+  <div class="{% unless block_settings.media_presentation == 'grid' %}desktop:hidden{% endunless %} relative">
     <ul
       class="media-gallery__grid list-unstyled"
       data-testid="media-gallery-grid"
@@ -581,6 +581,18 @@ media-gallery.is-engraving-active .engraving-preview-wrapper {
         </li>
       {% endfor %}
     </ul>
+    {% if sorted_media.size > 1 %}
+      <div class="media-gallery__grid-dots desktop:hidden">
+        {% for media in sorted_media %}
+          <button
+            type="button"
+            class="media-gallery__grid-dot {% if forloop.first %}is-active{% endif %} button-unstyled"
+            data-index="{{ forloop.index0 }}"
+            aria-label="Go to photo {{ forloop.index }}"
+          ></button>
+        {% endfor %}
+      </div>
+    {% endif %}
   </div>
 
   {%- if block_settings.zoom -%}

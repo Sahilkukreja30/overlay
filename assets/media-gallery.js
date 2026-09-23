@@ -22,6 +22,35 @@ export class MediaGallery extends Component {
     this.refs.zoomDialogComponent?.addEventListener(ThemeEvents.zoomMediaSelected, this.#handleZoomMediaSelected, {
       signal,
     });
+
+    this.#setupGridDots();
+  }
+
+  #setupGridDots() {
+    const grid = this.querySelector('.media-gallery__grid');
+    const dotsContainer = this.querySelector('.media-gallery__grid-dots');
+    if (!grid || !dotsContainer) return;
+
+    const dots = Array.from(dotsContainer.querySelectorAll('.media-gallery__grid-dot'));
+    if (!dots.length) return;
+
+    grid.addEventListener('scroll', () => {
+      if (!grid.clientWidth) return;
+      const index = Math.round(grid.scrollLeft / grid.clientWidth);
+      dots.forEach((dot, i) => {
+        dot.classList.toggle('is-active', i === index);
+      });
+    }, { passive: true });
+
+    dots.forEach((dot, i) => {
+      dot.addEventListener('click', (e) => {
+        e.preventDefault();
+        grid.scrollTo({
+          left: i * grid.clientWidth,
+          behavior: 'smooth'
+        });
+      });
+    });
   }
 
   #controller = new AbortController();
