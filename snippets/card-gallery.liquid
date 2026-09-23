@@ -197,18 +197,7 @@
       if settings.product_card_carousel == false
         assign slideshow_attributes = slideshow_attributes | append: ' disabled="true"'
       endif
-
-      assign dots_count = visible_slide_count | default: media_list_to_show.size
-    -%}
-    {%- if dots_count > 1 -%}
-      {%- capture controls -%}
-        {%- render 'slideshow-controls',
-          style: 'dots',
-          item_count: dots_count,
-          class: 'card-gallery__controls'
-        -%}
-      {%- endcapture -%}
-    {%- endif -%}
+    %}
     <a
       class="contents"
       ref="cardGalleryLink"
@@ -221,7 +210,6 @@
         slides: slides,
         slide_count: all_media.size,
         show_arrows: show_arrows,
-        controls: controls,
         attributes: slideshow_attributes
       %}
     </a>

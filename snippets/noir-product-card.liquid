@@ -1,42 +1,15 @@
 <div class="grid__item">
-  <div class="product-card-ui">
+  <a href="{{ product.url }}" class="product-card-ui">
     <div class="product-card-ui__image">
-      {% if product.media.size > 1 %}
-        <div class="noir-card-carousel" data-slide-count="{{ product.media.size }}">
-          {% for media in product.media limit: 5 %}
-            <a href="{{ product.url }}" class="noir-card-slide {% if forloop.first %}is-active{% endif %}" data-index="{{ forloop.index0 }}">
-              <img
-                src="{{ media | img_url: '800x' }}"
-                alt="{{ product.title | escape }}"
-                loading="{% if forloop.first %}eager{% else %}lazy{% endif %}"
-              >
-            </a>
-          {% endfor %}
-          <div class="noir-card-dots">
-            {% for media in product.media limit: 5 %}
-              <button
-                type="button"
-                class="noir-card-dot {% if forloop.first %}is-active{% endif %}"
-                data-index="{{ forloop.index0 }}"
-                aria-label="Go to photo {{ forloop.index }}"
-                onclick="event.preventDefault(); event.stopPropagation(); const c = this.closest('.noir-card-carousel'); c.querySelectorAll('.noir-card-slide, .noir-card-dot').forEach(el => el.classList.toggle('is-active', el.dataset.index === '{{ forloop.index0 }}'));"
-              ></button>
-            {% endfor %}
-          </div>
-        </div>
-      {% else %}
-        <a href="{{ product.url }}" class="contents">
-          <img
-            src="{{ product.featured_media | img_url: '800x' }}"
-            alt="{{ product.title | escape }}"
-            loading="lazy"
-          >
-        </a>
-      {% endif %}
+      <img
+        src="{{ product.featured_media | img_url: '800x' }}"
+        alt="{{ product.title | escape }}"
+        loading="lazy"
+      >
     </div>
-    <a href="{{ product.url }}" class="product-card-ui__info">
+    <div class="product-card-ui__info">
       <h3 class="product-card-ui__title">{{ product.title }}</h3>
       <span class="product-card-ui__price">{{ product.price | money_without_trailing_zeros }}</span>
-    </a>
-  </div>
+    </div>
+  </a>
 </div>
