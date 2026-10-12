@@ -389,6 +389,70 @@ media-gallery.is-engraving-active .engraving-preview-wrapper {
     top: 0;
   }
 }
+
+/* Heart Design Overlay Styles */
+.engraving-heart-overlay {
+  display: none;
+  position: absolute;
+  top: 48%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 44cqw;
+  height: 44cqw;
+  pointer-events: none;
+  z-index: 20;
+}
+
+@media screen and (min-width: 750px) {
+  .engraving-heart-overlay {
+    top: 48%;
+    width: 50cqw;
+    height: 50cqw;
+  }
+}
+
+.engraving-heart-frame-box {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.engraving-heart-frame-img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0px 1px 0px rgba(255,255,255,0.65)) drop-shadow(0px -0.5px 0px rgba(0,0,0,0.3));
+  opacity: 0.9;
+}
+
+.engraving-heart-text-slot {
+  position: absolute;
+  top: 52%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 60%;
+  max-height: 28%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  pointer-events: none;
+}
+
+.engraving-heart-user-text {
+  font-family: 'Kapakana', cursive !important;
+  font-style: italic !important;
+  font-weight: 400;
+  line-height: 1.15;
+  text-align: center;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
 {% endstyle %}
 
 {% liquid
@@ -535,6 +599,14 @@ media-gallery.is-engraving-active .engraving-preview-wrapper {
       <div class="media-gallery__engraving-overlay" id="engraving-overlay-global">
         <div class="engraved-text-effect engraving-text-user" id="engraving-overlay-user"></div>
         <div class="engraved-text-effect engraving-text-permanent">overlay</div>
+      </div>
+      <div class="engraving-heart-overlay" id="engraving-heart-overlay">
+        <div class="engraving-heart-frame-box">
+          <img src="{{ 'engraving-heart-design.png' | asset_url }}" alt="Heart Engraving Design" class="engraving-heart-frame-img" width="1024" height="962">
+          <div class="engraving-heart-text-slot">
+            <div class="engraved-text-effect engraving-heart-user-text" id="engraving-heart-user-text"></div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -772,83 +844,140 @@ media-gallery.is-engraving-active .engraving-preview-wrapper {
         
         if (!gallery || !overlay || !input) return;
 
+        const heartOverlay = document.getElementById('engraving-heart-overlay');
+        const heartUserText = heartOverlay?.querySelector('#engraving-heart-user-text');
+
         const update = () => {
           const hasText = input.value.trim().length > 0;
           const isEnabled = toggle ? toggle.checked : false;
+          const selectedFont = document.querySelector('[data-engraving-font]:checked')?.value.toLowerCase() || 'normal';
+          const isDesktop = window.innerWidth >= 750;
+          const isHeart = selectedFont === 'heart';
 
-          if (hasText) {
-            const userOverlay = overlay.querySelector('#engraving-overlay-user') || overlay;
-            const selectedFont = document.querySelector('[data-engraving-font]:checked')?.value.toLowerCase() || 'normal';
-            const isDesktop = window.innerWidth >= 750;
-            /* Per-font sizing: desktop gets much bigger fonts since cap image is larger */
-            /* cqw = % of container width — text scales with image regardless of zoom/screen size */
-            const configs = {
-              arabic:  { maxFont: 7.5, minFont: 3.5, shrinkStart: 3, shrinkEnd: 16, lineBreakStart: isDesktop ? 12 : 8, lineChars: isDesktop ? 16 : 7 },
-              italic:  { maxFont: 10, minFont: 5, shrinkStart: 3, shrinkEnd: 16, lineBreakStart: isDesktop ? 14 : 10, lineChars: isDesktop ? 18 : 8 },
-              normal:  { maxFont: 9, minFont: 4.5, shrinkStart: 3, shrinkEnd: 16, lineBreakStart: isDesktop ? 14 : 10, lineChars: isDesktop ? 18 : 8 },
-            };
-            const config = configs[selectedFont] || configs.normal;
-            const normalized = input.value.replace(/\s+/g, ' ').trim();
-            let previewText = normalized;
+          if (isHeart) {
+            if (overlay) overlay.style.display = 'none';
+            if (heartOverlay) {
+              heartOverlay.style.display = isEnabled ? 'block' : 'none';
+              if (heartUserText) {
+                if (hasText) {
+                  const normalized = input.value.replace(/\s+/g, ' ').trim();
+                  let previewText = normalized;
 
-            /* Break words to a new line once char count exceeds threshold */
-            if (normalized.length > config.lineBreakStart) {
-              if (normalized.includes(' ')) {
-                const words = normalized.split(' ');
-                const lines = [];
-                let currentLine = '';
-
-                words.forEach((word) => {
-                  const nextLine = currentLine ? currentLine + ' ' + word : word;
-
-                  if (!currentLine || nextLine.length <= config.lineChars) {
-                    currentLine = nextLine;
-                    return;
+                  if (normalized.length > 7 && normalized.includes(' ')) {
+                    const words = normalized.split(' ');
+                    const lines = [];
+                    let currentLine = '';
+                    words.forEach((word) => {
+                      const nextLine = currentLine ? currentLine + ' ' + word : word;
+                      if (!currentLine || nextLine.length <= 9) {
+                        currentLine = nextLine;
+                      } else {
+                        lines.push(currentLine);
+                        currentLine = word;
+                      }
+                    });
+                    if (currentLine) lines.push(currentLine);
+                    previewText = lines.join('\n');
+                  } else if (normalized.length > 10 && !normalized.includes(' ')) {
+                    previewText = normalized.substring(0, 9) + '\n' + normalized.substring(9);
                   }
 
-                  lines.push(currentLine);
-                  currentLine = word;
-                });
+                  let fontSize;
+                  if (isDesktop) {
+                    if (normalized.length <= 3) fontSize = 6.8;
+                    else if (normalized.length <= 6) fontSize = 5.6;
+                    else if (normalized.length <= 10) fontSize = 4.5;
+                    else if (normalized.length <= 15) fontSize = 3.6;
+                    else fontSize = 3.0;
+                  } else {
+                    if (normalized.length <= 3) fontSize = 5.0;
+                    else if (normalized.length <= 6) fontSize = 4.2;
+                    else if (normalized.length <= 10) fontSize = 3.4;
+                    else if (normalized.length <= 15) fontSize = 2.8;
+                    else fontSize = 2.4;
+                  }
 
-                if (currentLine) lines.push(currentLine);
-                previewText = lines.join('\n');
-              } else {
-                /* No spaces — force break the single long word */
-                const lines = [];
-                for (let i = 0; i < normalized.length; i += config.lineChars) {
-                  lines.push(normalized.substring(i, i + config.lineChars));
+                  heartUserText.textContent = previewText;
+                  heartUserText.style.fontSize = fontSize + 'cqw';
+                } else {
+                  heartUserText.textContent = '';
                 }
-                previewText = lines.join('\n');
               }
             }
-
-            let fontSize = config.maxFont;
-            if (normalized.length >= config.shrinkEnd) {
-              fontSize = config.minFont;
-            } else if (normalized.length > config.shrinkStart) {
-              const progress = (normalized.length - config.shrinkStart) / (config.shrinkEnd - config.shrinkStart);
-              fontSize = config.maxFont - ((config.maxFont - config.minFont) * progress);
-            }
-
-            /* Tighten letter-spacing as text grows longer */
-            const letterSpacing = normalized.length <= 4 ? '0.04em' : normalized.length <= 10 ? '0.01em' : '-0.01em';
-            userOverlay.style.letterSpacing = letterSpacing;
-
-            userOverlay.textContent = previewText;
-            userOverlay.style.fontSize = fontSize.toFixed(2) + 'cqw';
-            overlay.style.display = 'flex';
           } else {
-            overlay.style.display = 'none';
+            if (heartOverlay) heartOverlay.style.display = 'none';
+            if (hasText) {
+              const userOverlay = overlay.querySelector('#engraving-overlay-user') || overlay;
+              /* Per-font sizing: desktop gets much bigger fonts since cap image is larger */
+              const configs = {
+                arabic:  { maxFont: isDesktop ? 9.5 : 7.5, minFont: isDesktop ? 5.0 : 3.5, shrinkStart: 3, shrinkEnd: 16, lineBreakStart: isDesktop ? 12 : 8, lineChars: isDesktop ? 16 : 7 },
+                italic:  { maxFont: isDesktop ? 13.5 : 10, minFont: isDesktop ? 7.0 : 5, shrinkStart: 3, shrinkEnd: 16, lineBreakStart: isDesktop ? 14 : 10, lineChars: isDesktop ? 18 : 8 },
+                normal:  { maxFont: isDesktop ? 11.5 : 9, minFont: isDesktop ? 6.0 : 4.5, shrinkStart: 3, shrinkEnd: 16, lineBreakStart: isDesktop ? 14 : 10, lineChars: isDesktop ? 18 : 8 },
+              };
+              const config = configs[selectedFont] || configs.normal;
+              const normalized = input.value.replace(/\s+/g, ' ').trim();
+              let previewText = normalized;
+
+              /* Break words to a new line once char count exceeds threshold */
+              if (normalized.length > config.lineBreakStart) {
+                if (normalized.includes(' ')) {
+                  const words = normalized.split(' ');
+                  const lines = [];
+                  let currentLine = '';
+
+                  words.forEach((word) => {
+                    const nextLine = currentLine ? currentLine + ' ' + word : word;
+
+                    if (!currentLine || nextLine.length <= config.lineChars) {
+                      currentLine = nextLine;
+                      return;
+                    }
+
+                    lines.push(currentLine);
+                    currentLine = word;
+                  });
+
+                  if (currentLine) lines.push(currentLine);
+                  previewText = lines.join('\n');
+                } else {
+                  /* No spaces — force break the single long word */
+                  const lines = [];
+                  for (let i = 0; i < normalized.length; i += config.lineChars) {
+                    lines.push(normalized.substring(i, i + config.lineChars));
+                  }
+                  previewText = lines.join('\n');
+                }
+              }
+
+              let fontSize = config.maxFont;
+              if (normalized.length >= config.shrinkEnd) {
+                fontSize = config.minFont;
+              } else if (normalized.length > config.shrinkStart) {
+                const progress = (normalized.length - config.shrinkStart) / (config.shrinkEnd - config.shrinkStart);
+                fontSize = config.maxFont - ((config.maxFont - config.minFont) * progress);
+              }
+
+              /* Tighten letter-spacing as text grows longer */
+              const letterSpacing = normalized.length <= 4 ? '0.04em' : normalized.length <= 10 ? '0.01em' : '-0.01em';
+              userOverlay.style.letterSpacing = letterSpacing;
+
+              userOverlay.textContent = previewText;
+              userOverlay.style.fontSize = fontSize.toFixed(2) + 'cqw';
+              overlay.style.display = 'flex';
+            } else {
+              overlay.style.display = 'none';
+            }
           }
           
           if (gallery) {
-            // Replace the gallery with engraving preview only when text is typed and engraving is enabled
-            gallery.classList.toggle('is-engraving-active', isEnabled && hasText);
+            // Replace the gallery with engraving preview when text is typed or heart is selected
+            gallery.classList.toggle('is-engraving-active', isEnabled && (hasText || isHeart));
           }
         };
 
         input.addEventListener('input', update);
         toggle?.addEventListener('change', update);
+        document.querySelectorAll('[data-engraving-font]').forEach(radio => radio.addEventListener('change', update));
         
         // Check initial state if already interacted
         update();

@@ -257,12 +257,12 @@
   {%- assign engraving_available = false -%}
 {%- endif -%}
 
-{%- comment -%} Check if selected engraving product is Draft / Unavailable / Out of stock {%- endcomment -%}
+{%- comment -%} Check if selected engraving product is Draft / Unavailable {%- endcomment -%}
 {%- if engraving_product_setting != blank -%}
-  {%- if engraving_product == blank or engraving_product.title == blank or engraving_product.available == false -%}
+  {%- if engraving_product == blank or engraving_product.title == blank -%}
     {%- assign engraving_available = false -%}
   {%- endif -%}
-{%- elsif engraving_product == blank or engraving_product.available == false -%}
+{%- elsif engraving_product == blank -%}
   {%- assign engraving_available = false -%}
 {%- endif -%}
 
@@ -321,6 +321,14 @@
         <div class="engraving-font-option">
           <input type="radio" name="engraving-font-{{ block.id }}" id="font-arabic-{{ block.id }}" value="Arabic" data-engraving-font>
           <label for="font-arabic-{{ block.id }}">Arabic</label>
+        </div>
+        <div class="engraving-font-option">
+          <input type="radio" name="engraving-font-{{ block.id }}" id="font-heart-{{ block.id }}" value="Heart" data-engraving-font>
+          <label for="font-heart-{{ block.id }}">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" stroke="none" style="display:inline-block; vertical-align:baseline; margin-right:2px;">
+              <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+            </svg>Heart
+          </label>
         </div>
       </div>
     </div>
@@ -452,28 +460,85 @@
     function applyPreviewState() {
       const overlay = getGlobalOverlay();
       const userOverlay = overlay ? overlay.querySelector('#engraving-overlay-user') : null;
+      const heartOverlay = document.getElementById('engraving-heart-overlay');
+      const heartUserText = heartOverlay ? heartOverlay.querySelector('#engraving-heart-user-text') : null;
       const gallery = document.querySelector('media-gallery');
       const selectedFont = getSelectedFont();
-      const fontClass = 'preview-font-' + selectedFont;
+      const isHeart = selectedFont === 'heart';
+      const fontClass = isHeart ? 'preview-font-italic' : ('preview-font-' + selectedFont);
       const rawValue = input.value;
       const trimmedValue = rawValue.trim();
       const hasText = trimmedValue.length > 0;
 
       input.className = 'engraving-option__input ' + fontClass;
 
-      if (overlay && userOverlay) {
-        userOverlay.className = 'engraved-text-effect engraving-text-user ' + fontClass;
-        userOverlay.textContent = formatPreviewText(rawValue, selectedFont);
-        userOverlay.style.fontSize = hasText ? getPreviewFontSize(trimmedValue.length, selectedFont).toFixed(2) + 'px' : '';
-        /* Tighten letter-spacing as text grows longer */
-        const letterSpacing = trimmedValue.length <= 4 ? '0.04em' : trimmedValue.length <= 10 ? '0.01em' : '-0.01em';
-        userOverlay.style.letterSpacing = hasText ? letterSpacing : '';
-        overlay.style.display = hasText ? 'flex' : 'none';
+      if (isHeart) {
+        if (overlay) overlay.style.display = 'none';
+        if (heartOverlay) {
+          heartOverlay.style.display = toggle.checked ? 'block' : 'none';
+          if (heartUserText) {
+            if (hasText) {
+              const normalized = rawValue.replace(/\s+/g, ' ').trim();
+              let previewText = normalized;
+
+              if (normalized.length > 7 && normalized.includes(' ')) {
+                const words = normalized.split(' ');
+                const lines = [];
+                let currentLine = '';
+                words.forEach((word) => {
+                  const nextLine = currentLine ? currentLine + ' ' + word : word;
+                  if (!currentLine || nextLine.length <= 9) {
+                    currentLine = nextLine;
+                  } else {
+                    lines.push(currentLine);
+                    currentLine = word;
+                  }
+                });
+                if (currentLine) lines.push(currentLine);
+                previewText = lines.join('\n');
+              } else if (normalized.length > 10 && !normalized.includes(' ')) {
+                previewText = normalized.substring(0, 9) + '\n' + normalized.substring(9);
+              }
+
+              const isDesktop = window.innerWidth >= 750;
+              let fontSize;
+              if (isDesktop) {
+                if (normalized.length <= 3) fontSize = 6.8;
+                else if (normalized.length <= 6) fontSize = 5.6;
+                else if (normalized.length <= 10) fontSize = 4.5;
+                else if (normalized.length <= 15) fontSize = 3.6;
+                else fontSize = 3.0;
+              } else {
+                if (normalized.length <= 3) fontSize = 5.0;
+                else if (normalized.length <= 6) fontSize = 4.2;
+                else if (normalized.length <= 10) fontSize = 3.4;
+                else if (normalized.length <= 15) fontSize = 2.8;
+                else fontSize = 2.4;
+              }
+
+              heartUserText.textContent = previewText;
+              heartUserText.style.fontSize = fontSize + 'cqw';
+            } else {
+              heartUserText.textContent = '';
+            }
+          }
+        }
+      } else {
+        if (heartOverlay) heartOverlay.style.display = 'none';
+        if (overlay && userOverlay) {
+          userOverlay.className = 'engraved-text-effect engraving-text-user ' + fontClass;
+          userOverlay.textContent = formatPreviewText(rawValue, selectedFont);
+          userOverlay.style.fontSize = hasText ? getPreviewFontSize(trimmedValue.length, selectedFont).toFixed(2) + 'px' : '';
+          /* Tighten letter-spacing as text grows longer */
+          const letterSpacing = trimmedValue.length <= 4 ? '0.04em' : trimmedValue.length <= 10 ? '0.01em' : '-0.01em';
+          userOverlay.style.letterSpacing = hasText ? letterSpacing : '';
+          overlay.style.display = hasText ? 'flex' : 'none';
+        }
       }
 
       if (gallery) {
         const isMobile = window.innerWidth <= 1024;
-        gallery.classList.toggle('is-engraving-active', toggle.checked && (hasText || isMobile));
+        gallery.classList.toggle('is-engraving-active', toggle.checked && (hasText || isHeart || isMobile));
       }
     }
 
@@ -514,15 +579,17 @@
     toggle.addEventListener('change', async () => {
       block.classList.toggle('is-active', toggle.checked);
       const gallery = document.querySelector('media-gallery');
+      const isHeart = getSelectedFont() === 'heart';
 
       if (toggle.checked) {
         // Show the input, focus it
         input.focus();
         errorEl.style.display = 'none';
         setConfirmed(false);
+        applyPreviewState();
 
-        // Gallery preview: trigger layout update only if text exists
-        if (gallery && input.value.trim().length > 0) {
+        // Gallery preview: trigger layout update if text exists or heart selected
+        if (gallery && (input.value.trim().length > 0 || isHeart)) {
           gallery.classList.add('is-engraving-active');
           gallery.scrollIntoView({ behavior: 'smooth', block: 'center' });
           if (gallery.slideshow) {
@@ -542,6 +609,7 @@
         errorEl.style.display = 'none';
         setConfirmed(false);
         updateCountdown();
+        applyPreviewState();
 
         // Hide gallery preview
         if (gallery) {

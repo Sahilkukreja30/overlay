@@ -263,7 +263,7 @@
                           </span>
                           <div class="cart-engraving-subitem__details">
                             <span class="cart-engraving-subitem__label">
-                              Personalization: "{{ engraving_text_prop }}"
+                              Personalization: "{{ engraving_text_prop }}"{% if eng_item.properties['Engraving Style'] != blank %} • {{ eng_item.properties['Engraving Style'] }}{% endif %}
                             </span>
                             <span class="cart-engraving-subitem__price">
                               {%- comment -%} Show quantity matching the parent item for logical consistency {%- endcomment -%}
