@@ -25,7 +25,7 @@ perfume-box-builder { min-width:0; width:100%; box-sizing:border-box; max-width:
 .pbb__slot-num{ position:absolute; top:10px; left:50%; transform:translateX(-50%); font-size:13px; color:#fff; opacity:.55; transition:opacity .3s; }
 .pbb__slot.is-filled .pbb__slot-num{ opacity:0; }
 .pbb__slot-bottle{ position:absolute; inset:0; pointer-events:none; }
-.pbb__slot-bottle img{ position:absolute; left:50%; bottom:calc(var(--pbb-bottle-drop) * -100%); height:calc(var(--pbb-bottle-scale) * 100%); aspect-ratio:1/1; width:auto; max-width:none; transform:translateX(-50%); object-fit:contain; filter:drop-shadow(0 8px 10px rgba(0,0,0,.28)); }
+.pbb__slot-bottle img{ will-change:transform; position:absolute; left:50%; bottom:calc(var(--pbb-bottle-drop) * -100%); height:calc(var(--pbb-bottle-scale) * 100%); aspect-ratio:1/1; width:auto; max-width:none; transform:translateX(-50%); object-fit:contain; filter:drop-shadow(0 8px 10px rgba(0,0,0,.28)); }
 .pbb__slot-remove{ position:absolute; top:6px; right:6px; font-size:18px; line-height:1; color:#fff; opacity:0; transition:opacity .2s; }
 .pbb__slot.is-filled:hover .pbb__slot-remove{ opacity:.7; }
 .pbb__slot.is-pulse{ animation:pbb-pulse .5s ease; }
@@ -87,7 +87,7 @@ perfume-box-builder { min-width:0; width:100%; box-sizing:border-box; max-width:
 .pbb__ctrl [data-qty]{ min-width:1.2em; opacity:.45; }
 .pbb__card.is-selected .pbb__ctrl [data-qty]{ opacity:1; font-weight:600; }
 .pbb__soldout{ font-size:11px; opacity:.55; margin:0; }
-.pbb-flyer{ position:absolute; z-index:2; will-change:transform; transform-origin:center center; backface-visibility:hidden; pointer-events:none; object-fit:contain; margin:0; max-width:none; }
+.pbb-flyer{ position:absolute; z-index:4; will-change:transform, opacity; transform-origin:center center; backface-visibility:hidden; pointer-events:none; object-fit:contain; margin:0; max-width:none; }
 @media (prefers-reduced-motion:reduce){ .pbb__slot.is-pulse,.pbb__summary li{ animation:none; } .pbb__card-img img{ transition:none; } }
 
 /* ---------- Mobile / tablet: single column, order = title, box, carousel, selection ---------- */
