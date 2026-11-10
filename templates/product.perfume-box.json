@@ -1,0 +1,9 @@
+{
+  "sections": {
+    "main": {
+      "type": "perfume-box-builder",
+      "settings": { "slots": 4 }
+    }
+  },
+  "order": ["main"]
+}

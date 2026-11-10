@@ -1,0 +1,123 @@
+perfume-box-builder { min-width:0; width:100%; box-sizing:border-box; max-width:100%; overflow-x:clip; --pbb-ink:#111; --pbb-line:rgba(0,0,0,.12); --pbb-bg:#f6f4f0; display:grid; gap:2rem; max-width:1400px; margin:0 auto; padding:2rem 1.25rem; color:var(--pbb-ink); }
+/* Desktop: everything fits one screen. Box + carousel share one column whose width is derived from the viewport height. */
+@media (min-width:900px){
+  perfume-box-builder{
+    --pbb-w:clamp(380px, calc(100vh - var(--header-height,85px) - 300px), 640px);
+    grid-template-columns:minmax(0,var(--pbb-w)) minmax(320px,520px); justify-content:center; gap:4rem; padding:.25rem 2rem .75rem; align-items:center;
+  }
+    perfume-box-builder .pbb__carousel-head{ margin:1rem 0 .6rem; }
+}
+.pbb__media,.pbb__details{ min-width:0; }
+.pbb__box{ position:relative; width:100%; aspect-ratio:1/1; --pbb-bottle-scale:1.5; --pbb-bottle-drop:.26; }
+.pbb__box-image{ display:block; width:100%; height:100%; min-width:0; max-width:100%; object-fit:contain; }
+.pbb__slots{ position:absolute; inset:0; z-index:2; }
+/* Same box image, cropped to the front band only, stacked above the bottles so they appear inside the box */
+.pbb__box-front{ position:absolute; inset:0; width:100%; height:100%; z-index:3; pointer-events:none; clip-path:inset(64.4% 0 0 0); object-fit:contain; }
+/* Compartments measured from the box image (percent of image) */
+/* single open cavity: 4 equal bottle positions */
+.pbb__slot{ position:absolute; top:19.5%; height:45.5%; padding:0; border:0; background:transparent; cursor:default; transition:background .3s; }
+.pbb__slot:nth-child(1){ left:16.9%; width:16.5%; }
+.pbb__slot:nth-child(2){ left:33.6%; width:16.5%; }
+.pbb__slot:nth-child(3){ left:50.3%; width:16.5%; }
+.pbb__slot:nth-child(4){ left:67%; width:16.5%; }
+.pbb__slot.is-filled{ cursor:pointer; }
+.pbb__slot:not(.is-filled):hover{ background:rgba(255,255,255,.08); }
+.pbb__slot-num{ position:absolute; top:10px; left:50%; transform:translateX(-50%); font-size:13px; color:#fff; opacity:.55; transition:opacity .3s; }
+.pbb__slot.is-filled .pbb__slot-num{ opacity:0; }
+.pbb__slot-bottle{ position:absolute; inset:0; pointer-events:none; }
+.pbb__slot-bottle img{ position:absolute; left:50%; bottom:calc(var(--pbb-bottle-drop) * -100%); height:calc(var(--pbb-bottle-scale) * 100%); aspect-ratio:1/1; width:auto; max-width:none; transform:translateX(-50%); object-fit:contain; filter:drop-shadow(0 8px 10px rgba(0,0,0,.28)); }
+.pbb__slot-remove{ position:absolute; top:6px; right:6px; font-size:18px; line-height:1; color:#fff; opacity:0; transition:opacity .2s; }
+.pbb__slot.is-filled:hover .pbb__slot-remove{ opacity:.7; }
+.pbb__slot.is-pulse{ animation:pbb-pulse .5s ease; }
+@keyframes pbb-pulse{ 40%{ background:rgba(255,255,255,.12); } }
+.pbb__eyebrow{ font-size:11px; letter-spacing:.22em; text-transform:uppercase; opacity:.55; margin:0 0 .6rem; }
+.pbb__title{ font-family:var(--font-galderglynn,inherit); font-size:clamp(1.9rem,3.2vw,2.8rem); line-height:1.05; text-transform:uppercase; letter-spacing:.02em; font-weight:400; margin:0; }
+.pbb__price-row{ display:flex; align-items:baseline; gap:.75rem; flex-wrap:wrap; margin:.75rem 0 1.1rem; }
+.pbb__price{ font-size:1.5rem; font-weight:500; }
+.pbb__price-note{ font-size:12px; letter-spacing:.08em; text-transform:uppercase; opacity:.5; }
+.pbb__desc{ font-size:14px; line-height:1.65; opacity:.78; margin-bottom:.9rem; max-width:52ch; }
+.pbb__desc p{ margin:0 0 .5rem; }
+.pbb__highlights{ list-style:none; margin:0 0 1.4rem; padding:0; display:grid; gap:.45rem; font-size:13px; }
+.pbb__highlights li{ display:flex; align-items:center; gap:.6rem; }
+.pbb__highlights svg{ flex:none; opacity:.7; }
+.pbb__panel{ border:1px solid var(--pbb-line); background:#fff; padding:1rem 1.1rem .5rem; margin-bottom:1rem; box-shadow:0 1px 0 rgba(0,0,0,.03); }
+.pbb__panel-head{ display:flex; justify-content:space-between; align-items:baseline; font-size:11px; letter-spacing:.16em; text-transform:uppercase; }
+.pbb__counter b{ font-size:14px; }
+.pbb__pips{ display:flex; gap:6px; margin:.75rem 0 .5rem; }
+.pbb__pip{ flex:1; height:3px; background:rgba(0,0,0,.1); transition:background .35s ease; }
+.pbb__pip.is-on{ background:#000; }
+.pbb__summary{ list-style:none; margin:0; padding:0; }
+.pbb__summary li{ display:flex; align-items:center; gap:.75rem; min-height:46px; font-size:13px; border-top:1px solid var(--pbb-line); }
+.pbb__summary li.is-new{ animation:pbb-in .35s ease; }
+.pbb__summary li.is-empty{ opacity:.35; }
+.pbb__summary img{ width:34px; height:34px; object-fit:contain; }
+.pbb__summary-thumb{ width:34px; height:34px; display:flex; align-items:center; justify-content:center; flex:none; }
+.pbb__summary-idx{ width:1.1em; font-size:11px; opacity:.5; font-variant-numeric:tabular-nums; }
+.pbb__summary-name{ flex:1; letter-spacing:.04em; text-transform:uppercase; }
+.pbb__summary button{ width:28px; height:28px; border:0; border-radius:50%; background:none; cursor:pointer; font-size:18px; line-height:1; opacity:.45; transition:opacity .2s, background .2s; }
+.pbb__summary button:hover{ opacity:1; background:rgba(0,0,0,.06); }
+@keyframes pbb-in{ from{ opacity:0; transform:translateX(10px); } }
+.pbb__atc{ width:100%; padding:18px; background:#000; color:#fff; border:1px solid #000; font-size:12px; letter-spacing:.18em; text-transform:uppercase; cursor:pointer; transition:background .25s, color .25s, opacity .25s; }
+.pbb__atc:hover:not(:disabled){ background:#fff; color:#000; }
+.pbb__atc:disabled{ background:#e9e7e3; border-color:#e9e7e3; color:rgba(0,0,0,.45); cursor:not-allowed; }
+.pbb__clear{ display:block; margin:.7rem auto 0; background:none; border:0; text-decoration:underline; text-underline-offset:3px; cursor:pointer; font-size:12px; opacity:.6; }
+.pbb__clear:hover{ opacity:1; }
+.pbb__message{ min-height:1.2em; font-size:12px; margin:.6rem 0 0; text-align:center; }
+.pbb__message.is-error{ color:#b00020; }
+.pbb :focus-visible{ outline:2px solid #000; outline-offset:2px; }
+/* carousel */
+.pbb__carousel-head{ display:flex; justify-content:space-between; align-items:center; margin:1rem 0 .6rem; }
+.pbb__options-title{ font-size:13px; letter-spacing:.14em; text-transform:uppercase; }
+.pbb__arrows{ display:flex; gap:.5rem; }
+.pbb__arrow{ width:40px; height:40px; border-radius:50%; border:1px solid var(--pbb-line); background:none; font-size:22px; line-height:1; cursor:pointer; }
+.pbb__arrow:hover{ background:#000; color:#fff; }
+.pbb__track{ display:flex; gap:1rem; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+.pbb__track::-webkit-scrollbar{ display:none; }
+.pbb__card{ flex:0 0 calc((100% - (var(--pbb-cols,4) - 1) * 1rem) / var(--pbb-cols,4)); min-width:0; scroll-snap-align:start; text-align:center; }
+.pbb__card.is-soldout{ opacity:.4; }
+.pbb__card-img{ position:relative; aspect-ratio:1/1; display:flex; align-items:center; justify-content:center; cursor:pointer; border-bottom:1px solid transparent; transition:border-color .3s; }
+.pbb__card.is-selected .pbb__card-img{ border-bottom-color:#000; }
+.pbb__card-img img{ width:100%; height:100%; object-fit:contain; transition:transform .4s cubic-bezier(.2,.7,.2,1); }
+.pbb__card:not(.is-soldout) .pbb__card-img:hover img{ transform:translateY(-4px); }
+.pbb__card-title{ font-size:11px; letter-spacing:.12em; text-transform:uppercase; margin-top:.6rem; line-height:1.3; min-height:2.6em; display:flex; align-items:flex-start; justify-content:center; }
+.pbb__ctrl{ display:inline-flex; align-items:center; gap:.35rem; font-size:12px; font-variant-numeric:tabular-nums; margin-top:.15rem; }
+.pbb__ctrl button{ width:28px; height:28px; border:0; background:none; font-size:17px; line-height:1; cursor:pointer; border-radius:50%; transition:background .2s, opacity .2s; }
+.pbb__ctrl button:hover:not(:disabled){ background:rgba(0,0,0,.07); }
+.pbb__ctrl button:disabled{ opacity:.2; cursor:not-allowed; }
+.pbb__ctrl [data-qty]{ min-width:1.2em; opacity:.45; }
+.pbb__card.is-selected .pbb__ctrl [data-qty]{ opacity:1; font-weight:600; }
+.pbb__soldout{ font-size:11px; opacity:.55; margin:0; }
+.pbb-flyer{ position:absolute; z-index:2; will-change:transform; transform-origin:center center; backface-visibility:hidden; pointer-events:none; object-fit:contain; margin:0; max-width:none; }
+@media (prefers-reduced-motion:reduce){ .pbb__slot.is-pulse,.pbb__summary li{ animation:none; } .pbb__card-img img{ transition:none; } }
+
+/* ---------- Mobile / tablet: single column, order = title, box, carousel, selection ---------- */
+@media (max-width:899px){
+  perfume-box-builder{ display:flex; flex-direction:column; gap:0; padding:1rem 0 2.5rem; }
+  .pbb__media,.pbb__details{ display:contents; }
+  .pbb__head{ order:1; text-align:center; margin-bottom:1rem; }
+  .pbb__box{ order:2; width:100%; max-width:520px; margin:0 auto; align-self:center; }
+  .pbb__carousel{ order:3; width:100%; min-width:0; }
+  .pbb__body{ order:4; }
+  .pbb__price-row{ justify-content:center; margin:.5rem 0 0; }
+  .pbb__carousel-head{ margin:1.5rem 0 .75rem; }
+  .pbb__track{ gap:.75rem; }
+  .pbb__card{ flex-basis:42%; min-width:0; }
+  .pbb__body{ margin-top:1.5rem; }
+  .pbb__slot-num{ font-size:11px; top:6px; }
+  .pbb__slot-remove{ opacity:.6; top:2px; right:2px; font-size:16px; }
+  .pbb__arrow{ width:36px; height:36px; }
+  .pbb__atc{ padding:16px; }
+}
+@media (min-width:600px) and (max-width:899px){ .pbb__card{ flex-basis:30%; } }
+
+/* Mobile: Add to cart stays pinned to the bottom of the screen so no scrolling is needed */
+@media (max-width:899px){
+  perfume-box-builder{ padding-bottom:calc(5.5rem + env(safe-area-inset-bottom, 0px)); }
+  .pbb__cta{ position:fixed; left:0; right:0; bottom:0; z-index:40; padding:.75rem 1rem calc(.75rem + env(safe-area-inset-bottom, 0px)); background:#fff; border-top:1px solid var(--pbb-line); }
+  .pbb__cta .pbb__atc{ padding:15px; }
+}
+
+perfume-box-builder *,perfume-box-builder *::before,perfume-box-builder *::after{ box-sizing:border-box; }
+.pbb__carousel,.pbb__body,.pbb__head,.pbb__panel{ min-width:0; max-width:100%; }
+
+.pbb__media,.pbb__details,.pbb__box,.pbb__track{ min-width:0; }

@@ -106,7 +106,7 @@
     </style>
   </head>
 
-  <body class="template-{{ template | replace: '.', '-' | handle }} page-width-{{ settings.page_width }} card-hover-effect-{{ settings.card_hover_effect }}">
+  <body class="template-{{ template | replace: '.', '-' | handle }}{% if template.name == 'product' %} template-product{% endif %} page-width-{{ settings.page_width }} card-hover-effect-{{ settings.card_hover_effect }}">
     {% render 'preloader' %}
     {% render 'skip-to-content-link', href: '#MainContent', text: 'accessibility.skip_to_text' %}
     <div id="header-group">

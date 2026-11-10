@@ -1,0 +1,5 @@
+{
+  "dependencies": {
+    "shopify": "^5.0.1"
+  }
+}

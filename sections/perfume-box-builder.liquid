@@ -1,0 +1,158 @@
+{{ 'perfume-box-builder.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'perfume-box-builder.js' | asset_url }}" type="module" async></script>
+
+<style>
+  #shopify-section-{{ section.id }} { overflow-x: clip; }
+  /* Header overlays the page on product templates: leave room for it */
+  @media (min-width: 750px) { #shopify-section-{{ section.id }} { padding-top: calc(var(--header-height, 85px) - 12px); } }
+</style>
+
+{%- liquid
+  assign box_product = product
+  assign slots = 4
+  assign perfumes = section.settings.collection.products
+  if section.settings.collection == blank
+    assign perfumes = collections.all.products
+  endif
+  assign box_variant = box_product.selected_or_first_available_variant
+  assign box_image = section.settings.box_image
+  assign box_image_url = 'https://cdn.shopify.com/s/files/1/0774/2894/9215/files/7e6e2242-6252-4a29-b585-5e61adaff7ad.png?v=1794314205'
+  if box_image != blank
+    assign box_image_url = box_image | image_url: width: 1400
+  endif
+-%}
+
+<perfume-box-builder
+  class="pbb"
+  style="--pbb-cols: {{ section.settings.columns }};"
+  data-slots="{{ slots }}"
+  data-variant-id="{{ box_variant.id }}"
+  data-box-name="{{ box_product.title | escape }}"
+>
+  <div class="pbb__media">
+    <div class="pbb__box" data-box>
+      <img class="pbb__box-image" src="{{ box_image_url }}" alt="{{ box_product.title | escape }}" width="1254" height="1254" loading="eager">
+      <div class="pbb__slots pbb__slots--{{ slots }}" data-slots-grid>
+        {%- for i in (1..slots) -%}
+          <button type="button" class="pbb__slot" data-slot="{{ i }}" aria-label="Empty slot {{ i }}">
+            <span class="pbb__slot-num">{{ i }}</span>
+            <span class="pbb__slot-bottle" data-slot-bottle></span>
+            <span class="pbb__slot-remove" aria-hidden="true">×</span>
+          </button>
+        {%- endfor -%}
+      </div>
+      {%- comment -%} Front wall of the box drawn above the bottles so they sit *inside* it {%- endcomment -%}
+      <img class="pbb__box-front" src="{{ box_image_url }}" alt="" aria-hidden="true" width="1254" height="1254" loading="eager">
+    </div>
+
+    <div class="pbb__carousel">
+    <div class="pbb__carousel-head">
+      <span class="pbb__options-title">{{ section.settings.options_heading }}</span>
+      <div class="pbb__arrows">
+        <button type="button" class="pbb__arrow" data-prev aria-label="Previous">‹</button>
+        <button type="button" class="pbb__arrow" data-next aria-label="Next">›</button>
+      </div>
+    </div>
+
+    <div class="pbb__track" data-track>
+      {%- for perfume in perfumes -%}
+        <article
+          class="pbb__card{% unless perfume.available %} is-soldout{% endunless %}"
+          data-perfume
+          data-id="{{ perfume.id }}"
+          data-title="{{ perfume.title | escape }}"
+          data-image="{{ perfume.featured_image | image_url: width: 1000 }}"
+        >
+          <div class="pbb__card-img">
+            {%- if perfume.featured_image -%}
+              <img src="{{ perfume.featured_image | image_url: width: 800 }}" srcset="{{ perfume.featured_image | image_url: width: 400 }} 400w, {{ perfume.featured_image | image_url: width: 800 }} 800w" sizes="(min-width: 900px) 160px, 45vw" alt="{{ perfume.title | escape }}" loading="lazy" data-card-img>
+            {%- endif -%}
+          </div>
+          <div class="pbb__card-title">{{ perfume.title }}</div>
+          <div class="pbb__ctrl">
+            <button type="button" data-minus aria-label="Remove one {{ perfume.title | escape }}" disabled>−</button>
+            <span data-qty>0</span>
+            <button type="button" data-plus aria-label="Add {{ perfume.title | escape }} to box" {% unless perfume.available %}disabled{% endunless %}>+</button>
+          </div>
+          {%- unless perfume.available %}<p class="pbb__soldout">Sold out</p>{% endunless -%}
+        </article>
+      {%- else -%}
+        <p class="pbb__empty">No perfumes found. Choose a collection in the section settings.</p>
+      {%- endfor -%}
+    </div>
+    </div>
+  </div>
+
+  <div class="pbb__details">
+    <div class="pbb__head">
+      <p class="pbb__eyebrow">{{ section.settings.eyebrow }}</p>
+      <h1 class="pbb__title">{{ box_product.title }}</h1>
+      <div class="pbb__price-row">
+        <span class="pbb__price">{{ box_variant.price | money }}</span>
+        <span class="pbb__price-note">{{ slots }} fragrances · one box</span>
+      </div>
+    </div>
+
+    <div class="pbb__body">
+      {%- liquid
+        assign desc_html = section.settings.description
+        if desc_html == blank
+          assign desc_html = box_product.description
+        endif
+      -%}
+      {%- if desc_html != blank -%}
+        <div class="pbb__desc rte">{{ desc_html }}</div>
+      {%- endif -%}
+
+      {%- assign highlights = section.settings.highlights | newline_to_br | split: '<br />' -%}
+      <ul class="pbb__highlights">
+        {%- for h in highlights -%}
+          {%- assign h_clean = h | strip -%}
+          {%- if h_clean != blank -%}
+            <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>{{ h_clean }}</li>
+          {%- endif -%}
+        {%- endfor -%}
+      </ul>
+
+      <div class="pbb__panel">
+        <div class="pbb__panel-head">
+          <span>Your selection</span>
+          <span class="pbb__counter"><b data-count>0</b> / {{ slots }} {{ section.settings.counter_label }}</span>
+        </div>
+        <div class="pbb__pips" aria-hidden="true">
+          {%- for i in (1..slots) -%}<span class="pbb__pip" data-pip></span>{%- endfor -%}
+        </div>
+        <ol class="pbb__summary" data-summary></ol>
+      </div>
+
+      <div class="pbb__cta">
+        <button type="button" class="pbb__atc" data-atc data-label="{{ section.settings.button_label | escape }}" data-price="{{ box_variant.price | money | escape }}" disabled>
+        <span data-atc-label>{{ section.settings.button_label }}</span>
+      </button>
+      </div>
+      <button type="button" class="pbb__clear" data-clear hidden>{{ section.settings.clear_label }}</button>
+      <p class="pbb__message" data-message role="status" aria-live="polite"></p>
+    </div>
+  </div>
+</perfume-box-builder>
+
+{% schema %}
+{
+  "name": "Perfume box builder",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Build your own" },
+    { "type": "image_picker", "id": "box_image", "label": "Box image override (open box, same camera angle as the default)" },
+    { "type": "collection", "id": "collection", "label": "Perfume collection" },
+    { "type": "richtext", "id": "description", "label": "Box description (falls back to the product description)" },
+    { "type": "textarea", "id": "highlights", "label": "Highlights (one per line)", "default": "Choose any 4 fragrances\nRepeat a favourite or mix them all\nGift-ready Overlay packaging" },
+    { "type": "text", "id": "options_heading", "label": "Options heading", "default": "Choose your fragrances" },
+    { "type": "text", "id": "counter_label", "label": "Counter label", "default": "selected" },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Add box to cart" },
+    { "type": "text", "id": "clear_label", "label": "Clear label", "default": "Clear box" },
+    { "type": "range", "id": "columns", "label": "Perfumes visible in carousel", "min": 2, "max": 5, "step": 1, "default": 4 }
+  ],
+  "presets": [{ "name": "Perfume box builder" }]
+}
+{% endschema %}
