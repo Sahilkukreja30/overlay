@@ -88,7 +88,6 @@
       <p class="pbb__eyebrow">{{ section.settings.eyebrow }}</p>
       <h1 class="pbb__title">{{ box_product.title }}</h1>
       <div class="pbb__price-row">
-        <span class="pbb__price">{{ box_variant.price | money }}</span>
         <span class="pbb__price-note">{{ slots }} fragrances · one box</span>
       </div>
     </div>
@@ -125,6 +124,26 @@
         <ol class="pbb__summary" data-summary></ol>
       </div>
 
+      {%- if section.settings.show_gift -%}
+        <div class="pbb__gift" data-gift>
+          <label class="pbb__gift-toggle">
+            <input type="checkbox" data-gift-toggle>
+            <span>{{ section.settings.gift_label }}</span>
+          </label>
+          <div class="pbb__gift-fields" data-gift-fields hidden>
+            <input type="text" class="pbb__input" data-gift-to maxlength="80" placeholder="{{ section.settings.gift_to_placeholder | escape }}" aria-label="{{ section.settings.gift_to_placeholder | escape }}">
+            <textarea class="pbb__input" data-gift-message rows="3" maxlength="300" placeholder="{{ section.settings.gift_message_placeholder | escape }}" aria-label="{{ section.settings.gift_message_placeholder | escape }}"></textarea>
+          </div>
+        </div>
+      {%- endif -%}
+
+      {%- if section.settings.show_instructions -%}
+        <div class="pbb__notes">
+          <label class="pbb__notes-label" for="pbb-notes-{{ section.id }}">{{ section.settings.instructions_label }}</label>
+          <textarea id="pbb-notes-{{ section.id }}" class="pbb__input" data-instructions rows="3" maxlength="500" placeholder="{{ section.settings.instructions_placeholder | escape }}"></textarea>
+        </div>
+      {%- endif -%}
+
       <div class="pbb__cta">
         <button type="button" class="pbb__atc" data-atc data-label="{{ section.settings.button_label | escape }}" data-price="{{ box_variant.price | money | escape }}" disabled>
         <span data-atc-label>{{ section.settings.button_label }}</span>
@@ -151,6 +170,15 @@
     { "type": "text", "id": "counter_label", "label": "Counter label", "default": "selected" },
     { "type": "text", "id": "button_label", "label": "Button label", "default": "Add box to cart" },
     { "type": "text", "id": "clear_label", "label": "Clear label", "default": "Clear box" },
+    { "type": "header", "content": "Gift option" },
+    { "type": "checkbox", "id": "show_gift", "label": "Show \"send as a gift\" option", "default": true },
+    { "type": "text", "id": "gift_label", "label": "Gift checkbox label", "default": "Send as a gift" },
+    { "type": "text", "id": "gift_to_placeholder", "label": "Recipient placeholder", "default": "Recipient's name" },
+    { "type": "text", "id": "gift_message_placeholder", "label": "Gift message placeholder", "default": "Write a gift message (optional)" },
+    { "type": "header", "content": "Special instructions" },
+    { "type": "checkbox", "id": "show_instructions", "label": "Show instructions text box", "default": true },
+    { "type": "text", "id": "instructions_label", "label": "Instructions label", "default": "Special instructions" },
+    { "type": "text", "id": "instructions_placeholder", "label": "Instructions placeholder", "default": "e.g. pack the sprays in two separate bags" },
     { "type": "range", "id": "columns", "label": "Perfumes visible in carousel", "min": 2, "max": 5, "step": 1, "default": 4 }
   ],
   "presets": [{ "name": "Perfume box builder" }]

@@ -191,6 +191,10 @@ class PerfumeBoxBuilder extends HTMLElement {
     );
     this.querySelector('[data-clear]').addEventListener('click', () => this.clear());
     this.atc.addEventListener('click', () => this.submit());
+    const giftToggle = this.querySelector('[data-gift-toggle]');
+    giftToggle?.addEventListener('change', () => {
+      this.querySelector('[data-gift-fields]').hidden = !giftToggle.checked;
+    });
     this.render();
     this.warmUp();
   }
@@ -505,7 +509,17 @@ class PerfumeBoxBuilder extends HTMLElement {
     const properties = {};
     items.forEach((p, i) => (properties[`Perfume ${i + 1}`] = p.title));
     properties['_perfume_ids'] = items.map((p) => p.id).join(',');
+    if (this.querySelector('[data-gift-toggle]')?.checked) {
+      properties['Gift'] = 'Yes';
+      const to = this.querySelector('[data-gift-to]').value.trim();
+      const note = this.querySelector('[data-gift-message]').value.trim();
+      if (to) properties['Gift recipient'] = to;
+      if (note) properties['Gift message'] = note;
+    }
+    const instructions = this.querySelector('[data-instructions]')?.value.trim();
+    if (instructions) properties['Instructions'] = instructions;
 
+    const giftToggleEl = this.querySelector('[data-gift-toggle]');
     this.atc.disabled = true;
     this.say('Adding…');
     try {
@@ -530,6 +544,9 @@ class PerfumeBoxBuilder extends HTMLElement {
         })
       );
       this.picks = [];
+      this.querySelectorAll('[data-gift-to], [data-gift-message], [data-instructions]').forEach((el) => (el.value = ''));
+      if (giftToggleEl) giftToggleEl.checked = false;
+      this.querySelector('[data-gift-fields]')?.setAttribute('hidden', '');
       this.render();
     } catch (e) {
       this.say(e.message || 'Could not add to cart', true);

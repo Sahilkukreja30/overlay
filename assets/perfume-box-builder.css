@@ -121,3 +121,13 @@ perfume-box-builder *,perfume-box-builder *::before,perfume-box-builder *::after
 .pbb__carousel,.pbb__body,.pbb__head,.pbb__panel{ min-width:0; max-width:100%; }
 
 .pbb__media,.pbb__details,.pbb__box,.pbb__track{ min-width:0; }
+
+/* gift option + special instructions */
+.pbb__gift,.pbb__notes{ margin-top:1.1rem; }
+.pbb__gift-toggle{ display:flex; align-items:center; gap:.6rem; cursor:pointer; font-size:12px; letter-spacing:.12em; text-transform:uppercase; }
+.pbb__gift-toggle input{ width:16px; height:16px; accent-color:#000; margin:0; }
+.pbb__gift-fields{ display:grid; gap:.6rem; margin-top:.7rem; }
+.pbb__gift-fields[hidden]{ display:none; }
+.pbb__notes-label{ display:block; font-size:12px; letter-spacing:.12em; text-transform:uppercase; margin-bottom:.5rem; }
+.pbb__input{ width:100%; padding:.7rem .8rem; border:1px solid var(--pbb-line); background:#fff; font:inherit; font-size:13px; resize:vertical; border-radius:0; }
+.pbb__input:focus{ border-color:#000; }
