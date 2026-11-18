@@ -134,6 +134,21 @@
               },
               "blocks": {}
             },
+            "gift_options": {
+              "type": "gift-options",
+              "settings": {
+                "show_gift": true,
+                "gift_label": "Send as a gift",
+                "gift_to_placeholder": "Recipient's name",
+                "gift_message_placeholder": "Write a gift message (optional)",
+                "gift_message_max": 250,
+                "show_instructions": true,
+                "instructions_label": "Special instructions",
+                "instructions_placeholder": "e.g. pack the sprays in two separate bags",
+                "instructions_max": 250
+              },
+              "blocks": {}
+            },
             "buy_buttons_eYQEYi": {
               "type": "buy-buttons",
               "settings": {
@@ -209,6 +224,7 @@
             "product_notes",
             "price_a7krng",
             "custom_engraving_form",
+            "gift_options",
             "buy_buttons_eYQEYi",
             "variant_picker_R3rGDr",
             "description_part",

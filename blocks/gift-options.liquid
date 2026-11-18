@@ -1,0 +1,278 @@
+{%- liquid
+  assign product_form_id = 'BuyButtons-ProductForm-' | append: section.id
+  assign show_block = true
+  if product.gift_card or product.tags contains 'no-gift-options'
+    assign show_block = false
+  endif
+-%}
+
+{%- if show_block -%}
+  <div class="gift-options" id="gift-options-{{ block.id }}" data-gift-options {{ block.shopify_attributes }}>
+    {%- if block.settings.show_gift -%}
+      <div class="gift-options__card" data-gift-card>
+        <label class="gift-options__header">
+          <input type="checkbox" class="visually-hidden" data-gift-toggle>
+          <span class="gift-options__checkbox"></span>
+          <span class="gift-options__label">{{ block.settings.gift_label | escape }}</span>
+          {%- if block.settings.gift_note != blank -%}
+            <span class="gift-options__note">{{ block.settings.gift_note | escape }}</span>
+          {%- endif -%}
+        </label>
+
+        <div class="gift-options__content">
+          <div class="gift-options__field">
+            <input
+              type="text"
+              class="gift-options__input"
+              name="properties[Gift recipient]"
+              form="{{ product_form_id }}"
+              maxlength="80"
+              placeholder="{{ block.settings.gift_to_placeholder | escape }}"
+              aria-label="{{ block.settings.gift_to_placeholder | escape }}"
+              data-gift-field
+              disabled
+            >
+          </div>
+          <div class="gift-options__field">
+            <textarea
+              class="gift-options__input"
+              name="properties[Gift message]"
+              form="{{ product_form_id }}"
+              rows="3"
+              maxlength="{{ block.settings.gift_message_max }}"
+              placeholder="{{ block.settings.gift_message_placeholder | escape }}"
+              aria-label="{{ block.settings.gift_message_placeholder | escape }}"
+              data-gift-field
+              data-counter="gift"
+              disabled
+            ></textarea>
+            <span class="gift-options__count" data-count-for="gift">0 / {{ block.settings.gift_message_max }}</span>
+          </div>
+          {%- comment -%} Marker property so staff can spot gift lines at a glance {%- endcomment -%}
+          <input type="hidden" name="properties[Gift]" value="Yes" form="{{ product_form_id }}" data-gift-field disabled>
+        </div>
+      </div>
+    {%- endif -%}
+
+    {%- if block.settings.show_instructions -%}
+      <div class="gift-options__instructions">
+        <label class="gift-options__instructions-label" for="gift-instructions-{{ block.id }}">
+          {{ block.settings.instructions_label | escape }}
+        </label>
+        <div class="gift-options__field">
+          <textarea
+            id="gift-instructions-{{ block.id }}"
+            class="gift-options__input"
+            name="properties[Instructions]"
+            form="{{ product_form_id }}"
+            rows="3"
+            maxlength="{{ block.settings.instructions_max }}"
+            placeholder="{{ block.settings.instructions_placeholder | escape }}"
+            data-counter="instructions"
+          ></textarea>
+          <span class="gift-options__count" data-count-for="instructions">0 / {{ block.settings.instructions_max }}</span>
+        </div>
+      </div>
+    {%- endif -%}
+  </div>
+
+  <script>
+    (function () {
+      const root = document.getElementById('gift-options-{{ block.id }}');
+      if (!root) return;
+
+      const card = root.querySelector('[data-gift-card]');
+      const toggle = root.querySelector('[data-gift-toggle]');
+
+      if (card && toggle) {
+        /* Disabled fields are left out of the form, so nothing is sent unless the gift box is ticked. */
+        toggle.addEventListener('change', () => {
+          card.classList.toggle('is-active', toggle.checked);
+          card.querySelectorAll('[data-gift-field]').forEach((el) => (el.disabled = !toggle.checked));
+          if (toggle.checked) card.querySelector('input[type="text"]')?.focus();
+        });
+      }
+
+      const updateCount = (el) => {
+        const out = root.querySelector('[data-count-for="' + el.dataset.counter + '"]');
+        if (out) out.textContent = el.value.length + ' / ' + el.maxLength;
+      };
+
+      root.querySelectorAll('[data-counter]').forEach((el) => {
+        el.addEventListener('input', () => updateCount(el));
+      });
+
+      const reset = () => {
+        root.querySelectorAll('input[type="text"], textarea').forEach((el) => {
+          el.value = '';
+          if (el.dataset.counter) updateCount(el);
+        });
+        if (toggle && toggle.checked) {
+          toggle.checked = false;
+          toggle.dispatchEvent(new Event('change'));
+        }
+      };
+
+      /* Clear once this product has been added to the cart (errors keep the text so it isn't lost). */
+      document.addEventListener('cart:update', (e) => {
+        const data = e.detail && e.detail.data;
+        if (!data || data.source !== 'product-form-component' || data.didError) return;
+        if (data.productId && String(data.productId) !== '{{ product.id }}') return;
+        reset();
+      });
+    })();
+  </script>
+{%- endif -%}
+
+{% stylesheet %}
+  .gift-options {
+    margin-block: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .gift-options__card {
+    padding: 0.8rem 1rem;
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    background: #fafafa;
+    transition: background 0.4s ease, border-color 0.4s ease;
+  }
+
+  .gift-options__card.is-active {
+    background: #fff;
+    border-color: #000;
+  }
+
+  .gift-options__header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .gift-options__checkbox {
+    width: 16px;
+    height: 16px;
+    border: 1px solid #000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .gift-options__checkbox::after {
+    content: '';
+    width: 8px;
+    height: 8px;
+    background: #000;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  .gift-options__header input:checked + .gift-options__checkbox::after {
+    opacity: 1;
+  }
+
+  .gift-options__header input:focus-visible + .gift-options__checkbox {
+    outline: 2px solid #000;
+    outline-offset: 2px;
+  }
+
+  .gift-options__label,
+  .gift-options__instructions-label {
+    font-family: var(--font-galderglynn);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 400;
+  }
+
+  .gift-options__note {
+    font-size: 11px;
+    font-weight: 300;
+    opacity: 0.5;
+    margin-inline-start: auto;
+  }
+
+  .gift-options__content {
+    display: grid;
+    gap: 0.6rem;
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    transition: max-height 0.5s cubic-bezier(0.165, 0.84, 0.44, 1), opacity 0.4s ease, margin-top 0.4s ease;
+  }
+
+  .gift-options__card.is-active .gift-options__content {
+    max-height: 320px;
+    opacity: 1;
+    margin-top: 1rem;
+  }
+
+  .gift-options__instructions-label {
+    display: block;
+    margin-bottom: 0.5rem;
+  }
+
+  .gift-options__field {
+    position: relative;
+  }
+
+  .gift-options__input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    border-radius: 0;
+    background: #fff;
+    color: #000;
+    font-family: inherit;
+    font-size: 16px;
+    outline: none;
+    resize: vertical;
+    transition: border-color 0.3s ease;
+  }
+
+  textarea.gift-options__input {
+    min-height: 84px;
+    padding-bottom: 28px;
+  }
+
+  .gift-options__input:focus {
+    border-color: #000;
+  }
+
+  .gift-options__count {
+    position: absolute;
+    inset-inline-end: 10px;
+    bottom: 8px;
+    font-size: 11px;
+    opacity: 0.5;
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Gift & instructions",
+  "settings": [
+    { "type": "header", "content": "Send as a gift" },
+    { "type": "checkbox", "id": "show_gift", "label": "Show \"send as a gift\" option", "default": true },
+    { "type": "text", "id": "gift_label", "label": "Checkbox label", "default": "Send as a gift" },
+    { "type": "text", "id": "gift_note", "label": "Side note", "info": "Optional small text on the right, e.g. \"Free gift wrap\"." },
+    { "type": "text", "id": "gift_to_placeholder", "label": "Recipient placeholder", "default": "Recipient's name" },
+    { "type": "text", "id": "gift_message_placeholder", "label": "Message placeholder", "default": "Write a gift message (optional)" },
+    { "type": "range", "id": "gift_message_max", "label": "Gift message max length", "min": 50, "max": 500, "step": 10, "default": 250 },
+    { "type": "header", "content": "Special instructions" },
+    { "type": "checkbox", "id": "show_instructions", "label": "Show instructions text box", "default": true },
+    { "type": "text", "id": "instructions_label", "label": "Label", "default": "Special instructions" },
+    { "type": "text", "id": "instructions_placeholder", "label": "Placeholder", "default": "e.g. pack the sprays in two separate bags" },
+    { "type": "range", "id": "instructions_max", "label": "Instructions max length", "min": 50, "max": 500, "step": 10, "default": 250 }
+  ],
+  "presets": [
+    { "name": "Gift & instructions" }
+  ]
+}
+{% endschema %}
