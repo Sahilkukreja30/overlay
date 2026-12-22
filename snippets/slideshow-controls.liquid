@@ -16,7 +16,7 @@
           type="button"
           class="slideshow__dot {% if forloop.first %}is-active{% endif %} button-unstyled"
           on:click="slideshow/select?index={{ forloop.index0 }}"
-          aria-label="Go to slide {{ forloop.index }}"
+          aria-label="{{ 'custom.a11y.go_to_slide' | t: index: forloop.index }}"
           data-index="{{ forloop.index0 }}"
         ></button>
       {%- endfor -%}
@@ -28,7 +28,7 @@
           type="button"
           class="slideshow__thumbnail {% if forloop.first %}is-active{% endif %} button-unstyled"
           on:click="slideshow/select?index={{ forloop.index0 }}"
-          aria-label="Go to slide {{ forloop.index }}"
+          aria-label="{{ 'custom.a11y.go_to_slide' | t: index: forloop.index }}"
           data-index="{{ forloop.index0 }}"
         >
           {{ media.preview_image | image_url: width: 200 | image_tag: loading: 'lazy' }}

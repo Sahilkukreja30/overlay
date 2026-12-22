@@ -17,7 +17,13 @@
 
   const ENGRAVING_VARIANT_ID = 48572858400991;
 
+  // Carts created before the fee variant was stored used this fixed variant.
+  const feeVariantId = (item) => Number(item.properties?._engraving_variant_id || ENGRAVING_VARIANT_ID);
+  const isFee = (item) => item.variant_id === feeVariantId(item);
+  const feeKey = (item) => JSON.stringify([feeVariantId(item), item.properties['Engraving Text'], item.properties['Engraving Style'] || 'Normal']);
+
   const EngravingCart = {
+    isFee,
     VARIANT_ID: ENGRAVING_VARIANT_ID,
 
     /**
@@ -41,7 +47,7 @@
     findEngravingLine(cart, engravingText) {
       return cart.items.find(
         (item) =>
-          item.variant_id === ENGRAVING_VARIANT_ID &&
+          isFee(item) &&
           item.properties &&
           item.properties['Engraving Text'] === engravingText
       );
@@ -56,7 +62,7 @@
     findEngravingLineKey(cart, engravingText) {
       const item = cart.items.find(
         (item) =>
-          item.variant_id === ENGRAVING_VARIANT_ID &&
+          isFee(item) &&
           item.properties &&
           item.properties['Engraving Text'] === engravingText
       );
@@ -152,9 +158,20 @@
      * @param {Object} [providedCart=null] - Optional cart data to use.
      * @param {Object} [pendingUpdates=null] - Optional pending updates to bundle.
      */
-    async manageEngravings(forceRefresh = false, providedCart = null, pendingUpdates = null) {
-      let cart = providedCart || await this.getCart();
-      const requiredQuantities = {};
+    manageEngravings(forceRefresh = false, providedCart = null, pendingUpdates = null) {
+      // Serialize runs: two overlapping syncs could both see a missing fee and add it twice.
+      const run = () => this._manageEngravings(forceRefresh, providedCart, pendingUpdates);
+      this._queue = (this._queue || Promise.resolve()).then(run, run);
+      return this._queue;
+    },
+
+    async _manageEngravings(forceRefresh = false, providedCart = null, pendingUpdates = null) {
+      // Always read the live cart. Event payloads can be partial (e.g. /cart/add.js
+      // responses list only the added items) or stale once an earlier queued run has
+      // changed the cart; either would make valid fee lines look orphaned and remove them.
+      // providedCart is kept in the signature for existing callers but no longer trusted.
+      const cart = await this.getCart();
+      const requiredFees = new Map();
       const updates = pendingUpdates || {};
       let changed = !!pendingUpdates;
 
@@ -171,31 +188,61 @@
 
       // Pass 1: Collect required quantities from main products
       cart.items.forEach((item) => {
-        if (item.variant_id === ENGRAVING_VARIANT_ID) return;
+        if (isFee(item)) return;
         const text = item.properties ? item.properties['Engraving Text'] : null;
         if (text) {
-          requiredQuantities[text] = (requiredQuantities[text] || 0) + item.quantity;
+          const key = feeKey(item);
+          const fee = requiredFees.get(key) || {
+            id: feeVariantId(item),
+            quantity: 0,
+            properties: {
+              'Engraving Text': text,
+              'Engraving Style': item.properties['Engraving Style'] || 'Normal',
+              _engraving_variant_id: String(feeVariantId(item)),
+            },
+          };
+          fee.quantity += item.quantity;
+          requiredFees.set(key, fee);
         }
       });
 
       // Pass 2: Identify engraving lines as active or orphaned
       cart.items.forEach((item) => {
-        if (item.variant_id !== ENGRAVING_VARIANT_ID) return;
+        if (!isFee(item)) return;
         const text = item.properties ? item.properties['Engraving Text'] : null;
         
-        if (text && requiredQuantities[text] !== undefined) {
-          const targetQty = requiredQuantities[text];
+        const key = text && feeKey(item);
+        if (requiredFees.has(key)) {
+          const targetQty = requiredFees.get(key).quantity;
           if (item.quantity !== targetQty) {
             updates[item.key] = targetQty;
             changed = true;
           }
-          delete requiredQuantities[text];
+          requiredFees.delete(key);
         } else {
           // Orphan found
           updates[item.key] = 0;
           changed = true;
         }
       });
+
+      // Pass 3: Engraved products with no fee line at all — add the missing fee
+      const missing = Array.from(requiredFees.values()).filter((fee) => fee.quantity > 0);
+
+      if (missing.length > 0) {
+        try {
+          const res = await fetch('/cart/add.js', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ items: missing }),
+          });
+          if (!res.ok) throw new Error(`Cart add failed (${res.status})`);
+          changed = true;
+        } catch (e) {
+          console.warn('[EngravingCart] Could not add missing engraving fee', e);
+        }
+      }
 
       if (changed || forceRefresh) {
         // Collect sections to refresh
@@ -223,7 +270,7 @@
         let visibleCount = 0;
         if (responseData.items) {
           responseData.items.forEach((item) => {
-            if (item.variant_id !== ENGRAVING_VARIANT_ID) {
+            if (!isFee(item)) {
               visibleCount += item.quantity;
             }
           });
@@ -348,7 +395,7 @@
         const cart = await this.getCart();
         let visibleCount = 0;
         cart.items.forEach((item) => {
-          if (item.variant_id !== ENGRAVING_VARIANT_ID) {
+          if (!isFee(item)) {
             visibleCount += item.quantity;
           }
         });
@@ -356,7 +403,7 @@
         // 1. Update the Cart Drawer heading specifically
         const drawerHeadingBubble = document.querySelector('.cart-drawer__heading .cart-bubble');
         if (drawerHeadingBubble) {
-          drawerHeadingBubble.textContent = String(visibleCount).padStart(2, '0') + ' ITEMS';
+          drawerHeadingBubble.textContent = ((window.OverlayI18n && window.OverlayI18n.engraving && window.OverlayI18n.engraving.items_count) || '{{ count }} ITEMS').replace('{{ count }}', String(visibleCount).padStart(2, '0'));
         }
 
         // 2. Update the Header Cart Icon badge (numeric bubble)
@@ -377,8 +424,92 @@
     },
   };
 
+  /**
+   * Returns true when every engraved product in the cart has a matching fee line
+   * with enough quantity to cover it.
+   * @param {Object} cart
+   */
+  EngravingCart.feesAreCovered = function (cart) {
+    const required = {};
+    const paid = {};
+    cart.items.forEach((item) => {
+      const text = item.properties ? item.properties['Engraving Text'] : null;
+      if (!text) return;
+      const bucket = isFee(item) ? paid : required;
+      const key = feeKey(item);
+      bucket[key] = (bucket[key] || 0) + item.quantity;
+    });
+    return Object.keys(required).every((text) => (paid[text] || 0) >= required[text]);
+  };
+
+  /**
+   * Sync the cart and confirm every engraving is charged. Used right before checkout.
+   * @returns {Promise<boolean>}
+   */
+  EngravingCart.ensureFeesBeforeCheckout = async function () {
+    await this.manageEngravings();
+    const cart = await this.getCart();
+    return this.feesAreCovered(cart);
+  };
+
   // Expose globally
   window.EngravingCart = EngravingCart;
+
+  // ==========================================================================
+  // CHECKOUT GUARD — never let a cart with an unpaid engraving reach checkout
+  // ==========================================================================
+
+  let checkoutInFlight = false;
+
+  document.addEventListener(
+    'click',
+    async (e) => {
+      const trigger = e.target.closest('button[name="checkout"], input[name="checkout"], a[href^="/checkout"]');
+      if (!trigger || trigger.closest('product-form-component')) return;
+      if (checkoutInFlight) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        return;
+      }
+
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      checkoutInFlight = true;
+      trigger.setAttribute('aria-busy', 'true');
+      trigger.disabled = true;
+
+      try {
+        const ok = await EngravingCart.ensureFeesBeforeCheckout();
+        if (ok) {
+          window.location.href = '/checkout';
+          return;
+        }
+        console.warn('[EngravingCart] Engraving fee could not be added; checkout blocked.');
+        window.location.href = '/cart';
+      } catch (err) {
+        console.warn('[EngravingCart] Checkout guard failed', err);
+        window.location.href = '/cart';
+      } finally {
+        checkoutInFlight = false;
+        trigger.removeAttribute('aria-busy');
+        trigger.disabled = false;
+      }
+    },
+    true
+  );
+
+  // The cart page renders the checkout button disabled when Liquid detects a
+  // missing fee (see snippets/cart-summary.liquid). Repair it as soon as we load.
+  const repairOnLoad = () => {
+    if (document.querySelector('[data-engraving-fee-missing]')) {
+      EngravingCart.manageEngravings(true);
+    }
+  };
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', repairOnLoad);
+  } else {
+    repairOnLoad();
+  }
 
   // ==========================================================================
   // EVENT LISTENERS — quantity sync + orphan cleanup after cart changes

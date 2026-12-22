@@ -139,11 +139,16 @@
               "settings": {
                 "show_gift": true,
                 "gift_label": "Send as a gift",
-                "gift_to_placeholder": "Recipient's name",
-                "gift_message_placeholder": "Write a gift message (optional)",
+                "gift_note": "Add a personal note for the recipient",
+                "gift_to_placeholder": "To",
+                "gift_from_placeholder": "From",
+                "gift_message_placeholder": "Your message",
+                "gift_suggestions_label": "Message ideas",
+                "gift_suggestions": "Happy Birthday,Thank you,Congratulations,With love",
                 "gift_message_max": 250,
                 "show_instructions": true,
                 "instructions_label": "Special instructions",
+                "instructions_note": "Packaging or delivery requests",
                 "instructions_placeholder": "e.g. pack the sprays in two separate bags",
                 "instructions_max": 250
               },
@@ -246,16 +251,19 @@
         "padding-block-end": 0
       }
     },
-    "complete_the_set": {
-      "type": "complete-the-set",
+    "similar_scents": {
+      "type": "similar-scents",
       "settings": {
-        "heading": "COLLECTOR TRILOGY",
-        "collection": ""
+        "eyebrow": "You may also like",
+        "heading": "Because you like {product}",
+        "subheading": "Close relatives, matched by scent.",
+        "max_products": 4,
+        "show_shared_notes": true
       }
     }
   },
   "order": [
     "main",
-    "complete_the_set"
+    "similar_scents"
   ]
 }

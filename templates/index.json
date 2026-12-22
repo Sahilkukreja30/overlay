@@ -50,6 +50,21 @@
         "collection": "all"
       }
     },
+    "watch_and_shop": {
+      "type": "watch-and-shop",
+      "blocks": {
+        "video_1": { "type": "video", "settings": {} },
+        "video_2": { "type": "video", "settings": {} },
+        "video_3": { "type": "video", "settings": {} },
+        "video_4": { "type": "video", "settings": {} }
+      },
+      "block_order": ["video_1", "video_2", "video_3", "video_4"],
+      "settings": {
+        "eyebrow": "WATCH & SHOP",
+        "heading": "SEE IT IN ACTION",
+        "columns": 4
+      }
+    },
     "engraving_expansion": {
       "type": "engraving-expand-parallax",
       "settings": {}
@@ -72,6 +87,7 @@
   "order": [
     "overlay_hero",
     "curated_selection",
+    "watch_and_shop",
     "engraving_expansion",
     "scent_layering",
     "about_us"

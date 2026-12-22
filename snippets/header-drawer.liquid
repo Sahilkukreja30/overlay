@@ -590,6 +590,8 @@
             show_language: show_language,
             country_style: section.settings.country_selector_style
           %}
+        {% elsif data_header_drawer_type == 'mobile-drawer' and localization.available_languages.size > 1 %}
+          {% render 'language-toggle', form_id: 'DrawerLanguageToggleForm' %}
         {%- endif -%}
       </div>
 
@@ -650,7 +652,7 @@
       <div class="menu-drawer__dotted-divider"></div>
 
       <div class="menu-drawer__extra-info menu-drawer__animated-element" style="--menu-drawer-animation-index: {{ animation_index | plus: 1 }};">
-        <span class="menu-drawer__socials-heading">connect with us</span>
+        <span class="menu-drawer__socials-heading">{{ 'custom.footer.connect_with_us' | t }}</span>
         <div class="menu-drawer__socials" aria-label="Social links">
           <a href="https://www.instagram.com/tryoverlay" target="_blank" rel="noopener" aria-label="Instagram">
             <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">

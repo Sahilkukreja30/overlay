@@ -239,13 +239,13 @@
       <!-- Section: The Hidden Identity -->
       <div class="discovery-info">
         <h1 class="discovery-info__heading">
-          CONTACT<br>US
+          {{ 'custom.contact.contact_html' | t }}
         </h1>
         
         <div class="discovery-info__details">
           <div class="discovery-info__item">
             <h4>WHATSAPP</h4>
-            <a href="https://wa.me/message/T75WP56SXYLCF1" target="_blank" rel="noopener">CHAT WITH US</a>
+            <a href="https://wa.me/message/T75WP56SXYLCF1" target="_blank" rel="noopener">{{ 'custom.contact.chat_with_us' | t }}</a>
           </div>
           
           <div class="discovery-info__item">
@@ -254,7 +254,7 @@
           </div>
           
           <div class="discovery-info__item">
-            <h4>DIGITAL ACCESS</h4>
+            <h4>{{ 'custom.contact.digital_access' | t }}</h4>
             <a href="mailto:hello@overlayae.com">HELLO@OVERLAYAE.COM</a>
           </div>
         </div>
@@ -266,7 +266,7 @@
           
           {%- if form.posted_successfully? -%}
             <div class="form-success-message" style="font-family: 'Galderglynn Titling', sans-serif; font-size: 2rem;">
-              TRANSMISSION SECURED.
+              {{ 'custom.contact.sent' | t }}
             </div>
           {%- endif -%}
 
@@ -279,7 +279,7 @@
               placeholder=" "
               required
             >
-            <label class="discovery-form__label" for="Discovery-Name">IDENTIFIER</label>
+            <label class="discovery-form__label" for="Discovery-Name">{{ 'custom.contact.identifier' | t }}</label>
           </div>
 
           <div class="discovery-form__field">
@@ -291,7 +291,7 @@
               placeholder=" "
               required
             >
-            <label class="discovery-form__label" for="Discovery-Email">COMMUNICATION PATH</label>
+            <label class="discovery-form__label" for="Discovery-Email">{{ 'custom.contact.communication_path' | t }}</label>
           </div>
 
           <div class="discovery-form__field">
@@ -303,12 +303,12 @@
               placeholder=" "
               oninput="this.rows = this.value.split('\n').length"
             ></textarea>
-            <label class="discovery-form__label" for="Discovery-Message">INQUIRY NARRATIVE</label>
+            <label class="discovery-form__label" for="Discovery-Message">{{ 'custom.contact.inquiry_narrative' | t }}</label>
           </div>
 
           <div class="discovery-form__submit">
             <button type="submit" class="discovery-form__button">
-              SEND
+              {{ 'custom.contact.send' | t }}
             </button>
           </div>
 

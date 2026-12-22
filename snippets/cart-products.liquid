@@ -98,7 +98,8 @@
           <tbody role="rowgroup">
             {% for item in cart.items %}
               {%- comment -%} Hide engraving variant as standalone row — shown as sub-item below parent {%- endcomment -%}
-              {%- if item.variant_id == 48572858400991 -%}
+              {%- assign engraving_id = item.properties['_engraving_variant_id'] | default: 48572858400991 | plus: 0 -%}
+              {%- if item.variant_id == engraving_id -%}
                 {%- continue -%}
               {%- endif -%}
               {%- assign engraving_text_prop = item.properties['Engraving Text'] -%}
@@ -252,8 +253,10 @@
                   {%- comment -%} Engraving sub-item display — logically linked by Engraving Text property {%- endcomment -%}
                   {%- assign engraving_text_prop = item.properties['Engraving Text'] -%}
                   {%- if engraving_text_prop != blank -%}
+                    {%- assign engraving_style = item.properties['Engraving Style'] | default: 'Normal' -%}
                     {%- for eng_item in cart.items -%}
-                      {%- if eng_item.variant_id == 48572858400991 and eng_item.properties['Engraving Text'] == engraving_text_prop -%}
+                      {%- assign fee_style = eng_item.properties['Engraving Style'] | default: 'Normal' -%}
+                      {%- if eng_item.variant_id == engraving_id and fee_style == engraving_style and eng_item.properties['Engraving Text'] == engraving_text_prop -%}
                         <div class="cart-engraving-subitem">
                           <span class="cart-engraving-subitem__icon">
                             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">

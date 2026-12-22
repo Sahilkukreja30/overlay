@@ -52,8 +52,8 @@
   -%}
 
     {% assign eligible_count = 0 %}
-    {% assign engraving_id = 48572858400991 %}
     {% for item in cart.items %}
+      {% assign engraving_id = item.properties['_engraving_variant_id'] | default: 48572858400991 | plus: 0 %}
       {% if item.variant_id != engraving_id %}
         {% assign eligible_count = eligible_count | plus: item.quantity %}
       {% endif %}
@@ -64,7 +64,7 @@
         Buy 3 get a special discount
       </span>
       <span class="cart__discount-value cart-secondary-typography" style="font-size: 0.95rem; font-weight: 500;">
-        -35.00 AED
+        -{{ 3500 | money }}
       </span>
     </div>
 
@@ -76,14 +76,55 @@
 </div>
 
 
+{%- comment -%}
+  Engraving fee check: every engraved product must be covered by an engraving fee
+  line with the selected variant, text, style, and quantity.
+  If not, checkout stays disabled until engraving-cart.js adds the missing fee and
+  re-renders this section.
+{%- endcomment -%}
+{%- liquid
+  assign engraving_fee_missing = false
+  for item in cart.items
+    assign engraving_id = item.properties['_engraving_variant_id'] | default: 48572858400991 | plus: 0
+    if item.variant_id == engraving_id
+      continue
+    endif
+    assign eng_text = item.properties['Engraving Text']
+    if eng_text == blank
+      continue
+    endif
+    assign needed = 0
+    assign eng_style = item.properties['Engraving Style'] | default: 'Normal'
+    assign paid = 0
+    for other in cart.items
+      assign other_fee_id = other.properties['_engraving_variant_id'] | default: 48572858400991 | plus: 0
+      assign other_style = other.properties['Engraving Style'] | default: 'Normal'
+      if other.properties['Engraving Text'] == eng_text and other_style == eng_style and other_fee_id == engraving_id
+        if other.variant_id == engraving_id
+          assign paid = paid | plus: other.quantity
+        else
+          assign needed = needed | plus: other.quantity
+        endif
+      endif
+    endfor
+    if paid < needed
+      assign engraving_fee_missing = true
+      break
+    endif
+  endfor
+-%}
+
 <div class="cart__ctas">
   <button
     type="submit"
     id="checkout"
     class="cart__checkout-button button"
     name="checkout"
-    {% if cart == empty %}
+    {% if cart == empty or engraving_fee_missing %}
       disabled
+    {% endif %}
+    {% if engraving_fee_missing %}
+      data-engraving-fee-missing
     {% endif %}
     form="cart-form"
   >

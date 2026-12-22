@@ -1,3 +1,20 @@
+{%- comment -%}localized-template-text: Arabic fallback for homepage text that still holds its English value{%- endcomment -%}
+{%- liquid
+  assign ar_site = false
+  if request.locale.iso_code contains 'ar'
+    assign ar_site = true
+  endif
+  assign loc_feature_1_title = section.settings.feature_1_title
+  assign cmp_feature_1_title = loc_feature_1_title | strip_html | newline_to_br | split: '<br />' | first | strip | slice: 0, 20
+  if ar_site and cmp_feature_1_title == 'CRAFT YOUR SIGNATURE'
+    assign loc_feature_1_title = 'custom.defaults.tpl_scent_layering_feature_1_title' | t
+  endif
+  assign loc_feature_1_text = section.settings.feature_1_text
+  assign cmp_feature_1_text = loc_feature_1_text | strip_html | newline_to_br | split: '<br />' | first | strip | slice: 0, 20
+  if ar_site and cmp_feature_1_text == 'Experience a fragran'
+    assign loc_feature_1_text = 'custom.defaults.tpl_scent_layering_feature_1_text' | t
+  endif
+-%}
 {%- style -%}
   #scent-layering-{{ section.id }} {
     display: none !important;
@@ -303,13 +320,13 @@
       
       <!-- Rich Background Textures -->
       <div class="sl-monolith__notes-layer">
-        <div class="sl-monolith__note" style="top: 15%; left: 10%;">AURA</div>
-        <div class="sl-monolith__note" style="top: 65%; left: 15%;">PRESENCE</div>
-        <div class="sl-monolith__note" style="top: 35%; left: 5%;">TRACE</div>
-        <div class="sl-monolith__note" style="top: 80%; left: 8%;">IMPACT</div>
+        <div class="sl-monolith__note" style="top: 15%; left: 10%;">{{ 'custom.scent.aura' | t }}</div>
+        <div class="sl-monolith__note" style="top: 65%; left: 15%;">{{ 'custom.scent.presence' | t }}</div>
+        <div class="sl-monolith__note" style="top: 35%; left: 5%;">{{ 'custom.scent.trace' | t }}</div>
+        <div class="sl-monolith__note" style="top: 80%; left: 8%;">{{ 'custom.scent.impact' | t }}</div>
       </div>
-      <div class="sl-monolith__slogan">THE ART OF EXPRESSION</div>
-      <div class="sl-monolith__watermark">THE EXPERIENCE</div>
+      <div class="sl-monolith__slogan">{{ 'custom.scent.art_of_expression' | t }}</div>
+      <div class="sl-monolith__watermark">{{ 'custom.scent.experience' | t }}</div>
       
       <div class="sl-monolith__progress-track">
         <div class="sl-monolith__progress-bar"></div>
@@ -318,9 +335,9 @@
       <!-- Feature Callouts -->
       <div class="sl-monolith__overlay">
         <div class="sl-monolith__feature" data-index="0">
-          <span class="sl-monolith__label">THE ESSENCE</span>
-          <h2 class="sl-monolith__title">{{ section.settings.feature_1_title }}</h2>
-          <p class="sl-monolith__text">{{ section.settings.feature_1_text }}</p>
+          <span class="sl-monolith__label">{{ 'custom.scent.essence' | t }}</span>
+          <h2 class="sl-monolith__title">{{ loc_feature_1_title }}</h2>
+          <p class="sl-monolith__text">{{ loc_feature_1_text }}</p>
         </div>
       </div>
 
@@ -333,15 +350,15 @@
         <div class="sl-monolith__callouts">
           <div class="sl-monolith__callout callout--top">
             <div class="sl-monolith__callout-line"></div>
-            <span class="sl-monolith__callout-text">BRIGHT CITRUS</span>
+            <span class="sl-monolith__callout-text">{{ 'custom.scent.bright_citrus' | t }}</span>
           </div>
           <div class="sl-monolith__callout callout--mid">
             <div class="sl-monolith__callout-line"></div>
-            <span class="sl-monolith__callout-text">AIRY FLOWER PETALS</span>
+            <span class="sl-monolith__callout-text">{{ 'custom.scent.airy_flower_petals' | t }}</span>
           </div>
           <div class="sl-monolith__callout callout--bottom">
             <div class="sl-monolith__callout-line"></div>
-            <span class="sl-monolith__callout-text">LONG-LASTING</span>
+            <span class="sl-monolith__callout-text">{{ 'custom.scent.long_lasting' | t }}</span>
           </div>
         </div>
 
@@ -363,7 +380,7 @@
           min-camera-orbit="auto auto auto"
           max-camera-orbit="auto auto auto"
           auto-rotate-delay="0"
-          alt="3D Scent Model"
+          alt="{{ 'custom.scent.model_alt' | t }}"
         ></model-viewer>
       </div>
 

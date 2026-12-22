@@ -151,7 +151,7 @@
                    class="mood-gallery__image" 
                    loading="lazy">
             </div>
-            <span class="mood-gallery__caption">ARCHIVE / {{ product.type | upcase | default: "PRODUCT" }}</span>
+            <span class="mood-gallery__caption">{{ 'custom.gallery.archive' | t }} / {% if product.type != blank %}{{ product.type | upcase }}{% else %}{{ 'custom.gallery.product' | t }}{% endif %}</span>
             <h3 class="mood-gallery__item-title">{{ product.title | upcase }}</h3>
           </a>
         {%- endfor -%}
@@ -161,8 +161,8 @@
             <div class="mood-gallery__image-wrap">
               {{ 'product-' | append: i | placeholder_svg_tag: 'mood-gallery__image' }}
             </div>
-            <span class="mood-gallery__caption">ARCHIVE / 00{{ i }}</span>
-            <h3 class="mood-gallery__item-title">ARCHIVAL PIECE {{ i }}</h3>
+            <span class="mood-gallery__caption">{{ 'custom.gallery.archive' | t }} / 00{{ i }}</span>
+            <h3 class="mood-gallery__item-title">{{ 'custom.gallery.archive_piece' | t: index: i }}</h3>
           </div>
         {%- endfor -%}
       {%- endif -%}

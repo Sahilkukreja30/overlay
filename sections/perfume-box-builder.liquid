@@ -1,3 +1,65 @@
+{%- comment -%}localized-defaults: on the Arabic storefront, settings still holding their untranslated English default fall back to the theme's Arabic text{%- endcomment -%}
+{%- liquid
+  assign ar_site = false
+  if request.locale.iso_code contains 'ar'
+    assign ar_site = true
+  endif
+  assign loc_eyebrow = section.settings.eyebrow
+  assign cmp_eyebrow = loc_eyebrow | strip_html | strip | slice: 0, 20
+  if ar_site and cmp_eyebrow == 'Build your own'
+    assign loc_eyebrow = 'custom.defaults.perfume_box_builder_eyebrow' | t
+  endif
+  assign loc_highlights = section.settings.highlights
+  assign cmp_highlights = loc_highlights | strip_html | strip | slice: 0, 20
+  if ar_site and cmp_highlights == 'Choose any 4 fragran'
+    assign loc_highlights = 'custom.defaults.perfume_box_builder_highlights' | t
+  endif
+  assign loc_options_heading = section.settings.options_heading
+  assign cmp_options_heading = loc_options_heading | strip_html | strip | slice: 0, 20
+  if ar_site and cmp_options_heading == 'Choose your fragranc'
+    assign loc_options_heading = 'custom.defaults.perfume_box_builder_options_heading' | t
+  endif
+  assign loc_counter_label = section.settings.counter_label
+  assign cmp_counter_label = loc_counter_label | strip_html | strip | slice: 0, 20
+  if ar_site and cmp_counter_label == 'selected'
+    assign loc_counter_label = 'custom.defaults.perfume_box_builder_counter_label' | t
+  endif
+  assign loc_button_label = section.settings.button_label
+  assign cmp_button_label = loc_button_label | strip_html | strip | slice: 0, 20
+  if ar_site and cmp_button_label == 'Add box to cart'
+    assign loc_button_label = 'custom.defaults.perfume_box_builder_button_label' | t
+  endif
+  assign loc_clear_label = section.settings.clear_label
+  assign cmp_clear_label = loc_clear_label | strip_html | strip | slice: 0, 20
+  if ar_site and cmp_clear_label == 'Clear box'
+    assign loc_clear_label = 'custom.defaults.perfume_box_builder_clear_label' | t
+  endif
+  assign loc_gift_label = section.settings.gift_label
+  assign cmp_gift_label = loc_gift_label | strip_html | strip | slice: 0, 20
+  if ar_site and cmp_gift_label == 'Send as a gift'
+    assign loc_gift_label = 'custom.defaults.perfume_box_builder_gift_label' | t
+  endif
+  assign loc_gift_to_placeholder = section.settings.gift_to_placeholder
+  assign cmp_gift_to_placeholder = loc_gift_to_placeholder | strip_html | strip | slice: 0, 20
+  if ar_site and cmp_gift_to_placeholder == "Recipient's name"
+    assign loc_gift_to_placeholder = 'custom.defaults.perfume_box_builder_gift_to_placeholder' | t
+  endif
+  assign loc_gift_message_placeholder = section.settings.gift_message_placeholder
+  assign cmp_gift_message_placeholder = loc_gift_message_placeholder | strip_html | strip | slice: 0, 20
+  if ar_site and cmp_gift_message_placeholder == 'Write a gift message'
+    assign loc_gift_message_placeholder = 'custom.defaults.perfume_box_builder_gift_message_placeholder' | t
+  endif
+  assign loc_instructions_label = section.settings.instructions_label
+  assign cmp_instructions_label = loc_instructions_label | strip_html | strip | slice: 0, 20
+  if ar_site and cmp_instructions_label == 'Special instructions'
+    assign loc_instructions_label = 'custom.defaults.perfume_box_builder_instructions_label' | t
+  endif
+  assign loc_instructions_placeholder = section.settings.instructions_placeholder
+  assign cmp_instructions_placeholder = loc_instructions_placeholder | strip_html | strip | slice: 0, 20
+  if ar_site and cmp_instructions_placeholder == 'e.g. pack the sprays'
+    assign loc_instructions_placeholder = 'custom.defaults.perfume_box_builder_instructions_placeholder' | t
+  endif
+-%}
 {{ 'perfume-box-builder.css' | asset_url | stylesheet_tag }}
 <script src="{{ 'perfume-box-builder.js' | asset_url }}" type="module" async></script>
 
@@ -47,10 +109,10 @@
 
     <div class="pbb__carousel">
     <div class="pbb__carousel-head">
-      <span class="pbb__options-title">{{ section.settings.options_heading }}</span>
+      <span class="pbb__options-title">{{ loc_options_heading }}</span>
       <div class="pbb__arrows">
-        <button type="button" class="pbb__arrow" data-prev aria-label="Previous">‹</button>
-        <button type="button" class="pbb__arrow" data-next aria-label="Next">›</button>
+        <button type="button" class="pbb__arrow" data-prev aria-label="{{ 'custom.builder.previous' | t }}">‹</button>
+        <button type="button" class="pbb__arrow" data-next aria-label="{{ 'custom.builder.next' | t }}">›</button>
       </div>
     </div>
 
@@ -74,10 +136,10 @@
             <span data-qty>0</span>
             <button type="button" data-plus aria-label="Add {{ perfume.title | escape }} to box" {% unless perfume.available %}disabled{% endunless %}>+</button>
           </div>
-          {%- unless perfume.available %}<p class="pbb__soldout">Sold out</p>{% endunless -%}
+          {%- unless perfume.available %}<p class="pbb__soldout">{{ 'custom.builder.sold_out' | t }}</p>{% endunless -%}
         </article>
       {%- else -%}
-        <p class="pbb__empty">No perfumes found. Choose a collection in the section settings.</p>
+        <p class="pbb__empty">{{ 'custom.builder.empty' | t }}</p>
       {%- endfor -%}
     </div>
     </div>
@@ -85,10 +147,10 @@
 
   <div class="pbb__details">
     <div class="pbb__head">
-      <p class="pbb__eyebrow">{{ section.settings.eyebrow }}</p>
+      <p class="pbb__eyebrow">{{ loc_eyebrow }}</p>
       <h1 class="pbb__title">{{ box_product.title }}</h1>
       <div class="pbb__price-row">
-        <span class="pbb__price-note">{{ slots }} fragrances · one box</span>
+        <span class="pbb__price-note">{{ 'custom.builder.fragrances_one_box' | t: count: slots }}</span>
       </div>
     </div>
 
@@ -103,7 +165,7 @@
         <div class="pbb__desc rte">{{ desc_html }}</div>
       {%- endif -%}
 
-      {%- assign highlights = section.settings.highlights | newline_to_br | split: '<br />' -%}
+      {%- assign highlights = loc_highlights | newline_to_br | split: '<br />' -%}
       <ul class="pbb__highlights">
         {%- for h in highlights -%}
           {%- assign h_clean = h | strip -%}
@@ -115,8 +177,8 @@
 
       <div class="pbb__panel">
         <div class="pbb__panel-head">
-          <span>Your selection</span>
-          <span class="pbb__counter"><b data-count>0</b> / {{ slots }} {{ section.settings.counter_label }}</span>
+          <span>{{ 'custom.builder.your_selection' | t }}</span>
+          <span class="pbb__counter"><b data-count>0</b> / {{ slots }} {{ loc_counter_label }}</span>
         </div>
         <div class="pbb__pips" aria-hidden="true">
           {%- for i in (1..slots) -%}<span class="pbb__pip" data-pip></span>{%- endfor -%}
@@ -128,28 +190,28 @@
         <div class="pbb__gift" data-gift>
           <label class="pbb__gift-toggle">
             <input type="checkbox" data-gift-toggle>
-            <span>{{ section.settings.gift_label }}</span>
+            <span>{{ loc_gift_label }}</span>
           </label>
           <div class="pbb__gift-fields" data-gift-fields hidden>
-            <input type="text" class="pbb__input" data-gift-to maxlength="80" placeholder="{{ section.settings.gift_to_placeholder | escape }}" aria-label="{{ section.settings.gift_to_placeholder | escape }}">
-            <textarea class="pbb__input" data-gift-message rows="3" maxlength="300" placeholder="{{ section.settings.gift_message_placeholder | escape }}" aria-label="{{ section.settings.gift_message_placeholder | escape }}"></textarea>
+            <input type="text" class="pbb__input" data-gift-to maxlength="80" placeholder="{{ loc_gift_to_placeholder | escape }}" aria-label="{{ loc_gift_to_placeholder | escape }}">
+            <textarea class="pbb__input" data-gift-message rows="3" maxlength="300" placeholder="{{ loc_gift_message_placeholder | escape }}" aria-label="{{ loc_gift_message_placeholder | escape }}"></textarea>
           </div>
         </div>
       {%- endif -%}
 
       {%- if section.settings.show_instructions -%}
         <div class="pbb__notes">
-          <label class="pbb__notes-label" for="pbb-notes-{{ section.id }}">{{ section.settings.instructions_label }}</label>
-          <textarea id="pbb-notes-{{ section.id }}" class="pbb__input" data-instructions rows="3" maxlength="500" placeholder="{{ section.settings.instructions_placeholder | escape }}"></textarea>
+          <label class="pbb__notes-label" for="pbb-notes-{{ section.id }}">{{ loc_instructions_label }}</label>
+          <textarea id="pbb-notes-{{ section.id }}" class="pbb__input" data-instructions rows="3" maxlength="500" placeholder="{{ loc_instructions_placeholder | escape }}"></textarea>
         </div>
       {%- endif -%}
 
       <div class="pbb__cta">
-        <button type="button" class="pbb__atc" data-atc data-label="{{ section.settings.button_label | escape }}" data-price="{{ box_variant.price | money | escape }}" disabled>
-        <span data-atc-label>{{ section.settings.button_label }}</span>
+        <button type="button" class="pbb__atc" data-atc data-label="{{ loc_button_label | escape }}" data-price="{{ box_variant.price | money | escape }}" disabled>
+        <span data-atc-label>{{ loc_button_label }}</span>
       </button>
       </div>
-      <button type="button" class="pbb__clear" data-clear hidden>{{ section.settings.clear_label }}</button>
+      <button type="button" class="pbb__clear" data-clear hidden>{{ loc_clear_label }}</button>
       <p class="pbb__message" data-message role="status" aria-live="polite"></p>
     </div>
   </div>

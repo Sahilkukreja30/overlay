@@ -1,3 +1,30 @@
+{%- comment -%}localized-defaults: on the Arabic storefront, settings still holding their untranslated English default fall back to the theme's Arabic text{%- endcomment -%}
+{%- liquid
+  assign ar_site = false
+  if request.locale.iso_code contains 'ar'
+    assign ar_site = true
+  endif
+  assign loc_main_heading = section.settings.main_heading
+  assign cmp_main_heading = loc_main_heading | strip_html | strip | slice: 0, 20
+  if ar_site and cmp_main_heading == 'About Us'
+    assign loc_main_heading = 'custom.defaults.about_us_main_heading' | t
+  endif
+  assign loc_sub_heading = section.settings.sub_heading
+  assign cmp_sub_heading = loc_sub_heading | strip_html | strip | slice: 0, 20
+  if ar_site and cmp_sub_heading == 'All over spray house'
+    assign loc_sub_heading = 'custom.defaults.about_us_sub_heading' | t
+  endif
+  assign loc_block1_desc = section.settings.block1_desc
+  assign cmp_block1_desc = loc_block1_desc | strip_html | strip | slice: 0, 20
+  if ar_site and cmp_block1_desc == 'OVERLAY is an all ov'
+    assign loc_block1_desc = 'custom.defaults.about_us_block1_desc' | t
+  endif
+  assign loc_insta_btn_label = section.settings.insta_btn_label
+  assign cmp_insta_btn_label = loc_insta_btn_label | strip_html | strip | slice: 0, 20
+  if ar_site and cmp_insta_btn_label == 'Follow our journey'
+    assign loc_insta_btn_label = 'custom.defaults.about_us_insta_btn_label' | t
+  endif
+-%}
 {%- liquid
   assign section_id = 'section-' | append: section.id
 -%}
@@ -281,21 +308,21 @@
   <div class="about-overlay__container">
     
     <div class="about-overlay__text-col" data-about-reveal>
-      {%- if section.settings.sub_heading != blank -%}
-        <div class="about-overlay__subheading">{{ section.settings.sub_heading | escape }}</div>
+      {%- if loc_sub_heading != blank -%}
+        <div class="about-overlay__subheading">{{ loc_sub_heading | escape }}</div>
       {%- endif -%}
       
-      {%- if section.settings.main_heading != blank -%}
-        <h2 class="about-overlay__heading">{{ section.settings.main_heading | escape }}</h2>
+      {%- if loc_main_heading != blank -%}
+        <h2 class="about-overlay__heading">{{ loc_main_heading | escape }}</h2>
       {%- endif -%}
 
       <div class="about-overlay__desc">
-        {{ section.settings.block1_desc }}
+        {{ loc_block1_desc }}
       </div>
 
-      {%- if section.settings.insta_btn_label != blank -%}
+      {%- if loc_insta_btn_label != blank -%}
         <a href="{{ section.settings.insta_btn_link | default: 'https://www.instagram.com/tryoverlay' }}" class="about-overlay__glass-btn" target="_blank" rel="noopener">
-          {{ section.settings.insta_btn_label }}
+          {{ loc_insta_btn_label }}
         </a>
       {%- endif -%}
     </div>
@@ -307,36 +334,36 @@
       <!-- Card 2: Top Right -->
       <div class="about-overlay__glass-card about-overlay__card-2" data-about-reveal>
         {%- if section.settings.carousel_img_2 != blank -%}
-          <img src="{{ section.settings.carousel_img_2 | image_url: width: 600 }}" alt="About Image 2" loading="lazy" width="600" height="800">
+          <img src="{{ section.settings.carousel_img_2 | image_url: width: 600 }}" alt="{{ 'custom.about.image_alt' | t: index: 2 }}" loading="lazy" width="600" height="800">
         {%- else -%}
-          <img src="https://cdn.shopify.com/s/files/1/0774/2894/9215/files/IMG_5231.png?v=1780514461" alt="About Image 2" loading="lazy" width="600" height="800">
+          <img src="https://cdn.shopify.com/s/files/1/0774/2894/9215/files/IMG_5231.png?v=1780514461" alt="{{ 'custom.about.image_alt' | t: index: 2 }}" loading="lazy" width="600" height="800">
         {%- endif -%}
       </div>
 
       <!-- Card 1: Main Center/Left -->
       <div class="about-overlay__glass-card about-overlay__card-1" data-about-reveal>
         {%- if section.settings.carousel_img_1 != blank -%}
-          <img src="{{ section.settings.carousel_img_1 | image_url: width: 800 }}" alt="About Image 1" loading="lazy" width="800" height="1000">
+          <img src="{{ section.settings.carousel_img_1 | image_url: width: 800 }}" alt="{{ 'custom.about.image_alt' | t: index: 1 }}" loading="lazy" width="800" height="1000">
         {%- else -%}
-          <img src="https://cdn.shopify.com/s/files/1/0774/2894/9215/files/IMG_5230.png?v=1780514459" alt="About Image 1" loading="lazy" width="800" height="1000">
+          <img src="https://cdn.shopify.com/s/files/1/0774/2894/9215/files/IMG_5230.png?v=1780514459" alt="{{ 'custom.about.image_alt' | t: index: 1 }}" loading="lazy" width="800" height="1000">
         {%- endif -%}
       </div>
 
       <!-- Card 3: Bottom Left -->
       <div class="about-overlay__glass-card about-overlay__card-3" data-about-reveal>
         {%- if section.settings.carousel_img_3 != blank -%}
-          <img src="{{ section.settings.carousel_img_3 | image_url: width: 800 }}" alt="About Image 3" loading="lazy" width="800" height="600">
+          <img src="{{ section.settings.carousel_img_3 | image_url: width: 800 }}" alt="{{ 'custom.about.image_alt' | t: index: 3 }}" loading="lazy" width="800" height="600">
         {%- else -%}
-          <img src="https://cdn.shopify.com/s/files/1/0774/2894/9215/files/IMG_5232.png?v=1780514463" alt="About Image 3" loading="lazy" width="800" height="600">
+          <img src="https://cdn.shopify.com/s/files/1/0774/2894/9215/files/IMG_5232.png?v=1780514463" alt="{{ 'custom.about.image_alt' | t: index: 3 }}" loading="lazy" width="800" height="600">
         {%- endif -%}
       </div>
 
       <!-- Card 4: Bottom Right -->
       <div class="about-overlay__glass-card about-overlay__card-4" data-about-reveal>
         {%- if section.settings.carousel_img_4 != blank -%}
-          <img src="{{ section.settings.carousel_img_4 | image_url: width: 500 }}" alt="About Image 4" loading="lazy" width="500" height="500">
+          <img src="{{ section.settings.carousel_img_4 | image_url: width: 500 }}" alt="{{ 'custom.about.image_alt' | t: index: 4 }}" loading="lazy" width="500" height="500">
         {%- else -%}
-          <img src="https://cdn.shopify.com/s/files/1/0774/2894/9215/files/IMG_5234.png?v=1780514459" alt="About Image 4" loading="lazy" width="500" height="500">
+          <img src="https://cdn.shopify.com/s/files/1/0774/2894/9215/files/IMG_5234.png?v=1780514459" alt="{{ 'custom.about.image_alt' | t: index: 4 }}" loading="lazy" width="500" height="500">
         {%- endif -%}
       </div>
     </div>

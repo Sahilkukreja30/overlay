@@ -595,14 +595,14 @@ media-gallery.is-engraving-active .engraving-preview-wrapper {
   {%- unless selected_product.tags contains 'no-engraving' or selected_product.tags contains 'engraving-unavailable' -%}
   <div class="engraving-preview-wrapper" id="engraving-preview-wrapper">
     <div class="engraving-preview-container">
-      <img src="https://cdn.shopify.com/s/files/1/0774/2894/9215/files/WhatsApp_Image_2026-05-04_at_12.30.22_AM.jpg?v=1777837890" alt="Engraving Preview" class="engraving-preview-image" width="1000" height="1000">
+      <img src="https://cdn.shopify.com/s/files/1/0774/2894/9215/files/WhatsApp_Image_2026-05-04_at_12.30.22_AM.jpg?v=1777837890" alt="{{ 'custom.engraving.preview_alt' | t }}" class="engraving-preview-image" width="1000" height="1000">
       <div class="media-gallery__engraving-overlay" id="engraving-overlay-global">
         <div class="engraved-text-effect engraving-text-user" id="engraving-overlay-user"></div>
         <div class="engraved-text-effect engraving-text-permanent">overlay</div>
       </div>
       <div class="engraving-heart-overlay" id="engraving-heart-overlay">
         <div class="engraving-heart-frame-box">
-          <img src="{{ 'engraving-heart-design.png' | asset_url }}" alt="Heart Engraving Design" class="engraving-heart-frame-img" width="1024" height="962">
+          <img src="{{ 'engraving-heart-design.png' | asset_url }}" alt="{{ 'custom.engraving.heart_alt' | t }}" class="engraving-heart-frame-img" width="1024" height="962">
           <div class="engraving-heart-text-slot">
             <div class="engraved-text-effect engraving-heart-user-text" id="engraving-heart-user-text"></div>
           </div>
@@ -660,7 +660,7 @@ media-gallery.is-engraving-active .engraving-preview-wrapper {
             type="button"
             class="media-gallery__grid-dot {% if forloop.first %}is-active{% endif %} button-unstyled"
             data-index="{{ forloop.index0 }}"
-            aria-label="Go to photo {{ forloop.index }}"
+            aria-label="{{ 'custom.a11y.go_to_photo' | t: index: forloop.index }}"
           ></button>
         {% endfor %}
       </div>

@@ -1,0 +1,258 @@
+{%- comment -%}localized-template-text: Arabic fallback for homepage text that still holds its English value{%- endcomment -%}
+{%- liquid
+  assign ar_site = false
+  if request.locale.iso_code contains 'ar'
+    assign ar_site = true
+  endif
+  assign loc_eyebrow = section.settings.eyebrow
+  assign cmp_eyebrow = loc_eyebrow | strip_html | newline_to_br | split: '<br />' | first | strip | slice: 0, 20
+  if ar_site and cmp_eyebrow == 'You may also like'
+    assign loc_eyebrow = 'custom.defaults.tpl_similar_scents_eyebrow' | t
+  endif
+  assign loc_heading = section.settings.heading
+  assign cmp_heading = loc_heading | strip_html | newline_to_br | split: '<br />' | first | strip | slice: 0, 20
+  if ar_site and cmp_heading == 'Because you like {pr'
+    assign loc_heading = 'custom.defaults.tpl_similar_scents_heading' | t
+  endif
+  assign loc_subheading = section.settings.subheading
+  assign cmp_subheading = loc_subheading | strip_html | newline_to_br | split: '<br />' | first | strip | slice: 0, 20
+  if ar_site and cmp_subheading == 'Close relatives, mat'
+    assign loc_subheading = 'custom.defaults.tpl_similar_scents_subheading' | t
+  endif
+-%}
+{%- liquid
+  capture current_notes
+    render 'scent-note-tokens', product: product
+  endcapture
+
+  assign pool = section.settings.collection | default: collections.all
+  assign entries = ''
+
+  for candidate in pool.products limit: 50
+    if candidate.id == product.id
+      continue
+    endif
+
+    capture shared_notes
+      render 'scent-shared-notes', current_notes: current_notes, product: candidate
+    endcapture
+
+    assign shared_notes = shared_notes | strip
+    assign score = shared_notes | split: ',' | size
+    assign padded_score = score | plus: 1000
+    assign entries = entries | append: padded_score | append: '~' | append: candidate.handle | append: ','
+  endfor
+
+  assign ranked = entries | split: ',' | sort | reverse
+  assign shown = 0
+  assign heading_text = loc_heading | replace: '{product}', product.title
+-%}
+
+{%- if ranked.size > 0 -%}
+  <section class="similar-scents page-width-normal">
+    <header class="similar-scents__header">
+      {%- if loc_eyebrow != blank -%}
+        <span class="similar-scents__eyebrow">{{ loc_eyebrow }}</span>
+      {%- endif -%}
+      <h2 class="similar-scents__heading">{{ heading_text }}</h2>
+      {%- if loc_subheading != blank -%}
+        <p class="similar-scents__sub">{{ loc_subheading }}</p>
+      {%- endif -%}
+    </header>
+
+    <ul class="similar-scents__grid" role="list">
+      {%- for entry in ranked -%}
+        {%- if shown >= section.settings.max_products -%}
+          {%- break -%}
+        {%- endif -%}
+        {%- assign handle = entry | split: '~' | last -%}
+        {%- assign item = all_products[handle] -%}
+        {%- if item == blank or item.title == blank -%}
+          {%- continue -%}
+        {%- endif -%}
+
+        {%- capture shared_csv -%}
+          {%- render 'scent-shared-notes', current_notes: current_notes, product: item -%}
+        {%- endcapture -%}
+        {%- assign shared_csv = shared_csv | strip -%}
+        {%- assign shared_list = shared_csv | split: ',' -%}
+        {%- assign shown = shown | plus: 1 -%}
+
+        <li class="similar-scents__item">
+          <a href="{{ item.url }}" class="similar-scents__card">
+            <span class="similar-scents__image">
+              {%- if item.featured_media -%}
+                {{ item.featured_media | image_url: width: 600 | image_tag: loading: 'lazy', alt: item.title, widths: '300, 450, 600', sizes: '(min-width: 990px) 20vw, 45vw' }}
+              {%- endif -%}
+            </span>
+            <span class="similar-scents__info">
+              <span class="similar-scents__title">{{ item.title }}</span>
+              <span class="similar-scents__price">{{ item.price | money_without_trailing_zeros }}</span>
+            </span>
+            {%- if shared_csv != blank and section.settings.show_shared_notes -%}
+              <span class="similar-scents__chips">
+                {%- for note in shared_list -%}
+                  <span class="similar-scents__chip">{{ note }}</span>
+                {%- endfor -%}
+              </span>
+            {%- endif -%}
+          </a>
+        </li>
+      {%- endfor -%}
+    </ul>
+  </section>
+{%- endif -%}
+
+{% stylesheet %}
+  .similar-scents {
+    padding: 36px var(--page-margin, 20px) 48px;
+  }
+
+  .similar-scents__header {
+    margin: 0 0 20px;
+  }
+
+  .similar-scents__eyebrow {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    opacity: 0.55;
+  }
+
+  .similar-scents__heading {
+    margin: 0;
+    font-family: var(--font-heading--family), sans-serif;
+    font-size: clamp(1.05rem, 1.8vw, 1.35rem);
+    font-weight: 500;
+    line-height: 1.15;
+    text-transform: uppercase;
+  }
+
+  .similar-scents__sub {
+    margin: 6px 0 0;
+    font-size: 12px;
+    opacity: 0.6;
+  }
+
+  .similar-scents__grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  @media (min-width: 750px) {
+    .similar-scents__grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+  }
+
+  .similar-scents__card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    background: #fff;
+    color: inherit;
+    text-decoration: none;
+    transition: border-color 0.3s ease, box-shadow 0.4s ease, transform 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+  }
+
+  .similar-scents__card:hover {
+    border-color: #000;
+    box-shadow: 0 14px 28px -18px rgba(0, 0, 0, 0.4);
+    transform: translateY(-3px);
+  }
+
+  .similar-scents__card:focus-visible {
+    outline: 2px solid #000;
+    outline-offset: 2px;
+  }
+
+  .similar-scents__image {
+    display: block;
+    aspect-ratio: 1;
+    background: #f4f4f3;
+    overflow: hidden;
+  }
+
+  .similar-scents__image img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+    transition: transform 0.6s cubic-bezier(0.165, 0.84, 0.44, 1);
+  }
+
+  .similar-scents__card:hover .similar-scents__image img {
+    transform: scale(1.05);
+  }
+
+  .similar-scents__info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 12px 12px 0;
+  }
+
+  .similar-scents__title {
+    font-family: var(--font-galderglynn, inherit);
+    font-size: 0.8rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .similar-scents__price {
+    font-size: 12px;
+    opacity: 0.6;
+  }
+
+  .similar-scents__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 8px 12px 0;
+  }
+
+  .similar-scents__chip {
+    padding: 2px 8px;
+    border: 1px solid rgba(0, 0, 0, 0.18);
+    border-radius: 999px;
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .similar-scents__card > :last-child {
+    padding-bottom: 12px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .similar-scents__card,
+    .similar-scents__image img {
+      transition: none;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Similar scents",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "You may also like" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Because you like {product}", "info": "Use {product} to insert the current product's name." },
+    { "type": "text", "id": "subheading", "label": "Subheading", "default": "Close relatives, matched by scent." },
+    { "type": "collection", "id": "collection", "label": "Products to pick from", "info": "Leave empty to use all products." },
+    { "type": "range", "id": "max_products", "label": "Products to show", "min": 2, "max": 8, "step": 1, "default": 4 },
+    { "type": "checkbox", "id": "show_shared_notes", "label": "Show the notes they share", "default": true }
+  ],
+  "presets": [
+    { "name": "Similar scents" }
+  ]
+}
+{% endschema %}

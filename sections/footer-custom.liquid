@@ -1,3 +1,15 @@
+{%- comment -%}localized-defaults: on the Arabic storefront, settings still holding their untranslated English default fall back to the theme's Arabic text{%- endcomment -%}
+{%- liquid
+  assign ar_site = false
+  if request.locale.iso_code contains 'ar'
+    assign ar_site = true
+  endif
+  assign loc_brand_desc = section.settings.brand_desc
+  assign cmp_brand_desc = loc_brand_desc | strip_html | strip | slice: 0, 20
+  if ar_site and cmp_brand_desc == 'Defining the scent o'
+    assign loc_brand_desc = 'custom.defaults.footer_custom_brand_desc_html' | t
+  endif
+-%}
 {{ 'footer-custom.css' | asset_url | stylesheet_tag }}
 
 {% style %}
@@ -32,34 +44,34 @@
         {%- else -%}
           <h2 class="footer-custom__brand-name">{{ section.settings.brand_name }}</h2>
         {%- endif -%}
-        <div class="footer-custom__brand-desc">{{ section.settings.brand_desc }}</div>
-        <div class="footer-custom__brand-sub">THE ALL OVER SPRAY HOUSE</div>
-        <div class="footer-custom__brand-promo">DID YOU FIND YOUR MIX YET?</div>
+        <div class="footer-custom__brand-desc">{{ loc_brand_desc }}</div>
+        <div class="footer-custom__brand-sub">{{ 'custom.footer.tagline' | t }}</div>
+        <div class="footer-custom__brand-promo">{{ 'custom.footer.cta' | t }}</div>
       </div>
 
       <!-- Links Column 1: Collections -->
       <div class="footer-custom__column footer-custom__column--links">
-        <h3 class="footer-custom__heading">Collections</h3>
+        <h3 class="footer-custom__heading">{{ 'custom.footer.collections' | t }}</h3>
         <ul class="footer-custom__linklist">
-          <li><a href="{{ routes.all_products_collection_url }}">All Products</a></li>
+          <li><a href="{{ routes.all_products_collection_url }}">{{ 'custom.footer.all_products' | t }}</a></li>
         </ul>
       </div>
 
       <!-- Links Column 2: Information -->
       <div class="footer-custom__column footer-custom__column--links">
-        <h3 class="footer-custom__heading">Information</h3>
+        <h3 class="footer-custom__heading">{{ 'custom.footer.information' | t }}</h3>
         <ul class="footer-custom__linklist">
-          <li><a href="{{ routes.root_url }}">Home</a></li>
-          <li><a href="/pages/contact">Contact Us</a></li>
-          <li><a href="/pages/privacy-policy">Privacy Policy</a></li>
-          <li><a href="{{ routes.root_url }}#about-us">About Us</a></li>
+          <li><a href="{{ routes.root_url }}">{{ 'custom.footer.home' | t }}</a></li>
+          <li><a href="/pages/contact">{{ 'custom.footer.contact_us' | t }}</a></li>
+          <li><a href="/pages/privacy-policy">{{ 'custom.footer.privacy_policy' | t }}</a></li>
+          <li><a href="{{ routes.root_url }}#about-us">{{ 'custom.footer.about_us' | t }}</a></li>
         </ul>
 
       </div>
 
       <!-- Links Column 3: Follow Us -->
       <div class="footer-custom__column footer-custom__column--links">
-        <h3 class="footer-custom__heading">Follow Us</h3>
+        <h3 class="footer-custom__heading">{{ 'custom.footer.follow_us' | t }}</h3>
         <ul class="footer-custom__linklist">
           <li style="display: flex; align-items: center; gap: 8px;">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>

@@ -2,6 +2,7 @@
 <html
   class="no-js{% if request.design_mode %} shopify-design-mode{% endif %}"
   lang="{{ request.locale.iso_code }}"
+  dir="{% if request.locale.iso_code contains 'ar' %}rtl{% else %}ltr{% endif %}"
 >
   <head>
     {%- render 'stylesheets' -%}
@@ -29,6 +30,42 @@
     {%- render 'theme-styles-variables' -%}
     {{ 'animations.css' | asset_url | stylesheet_tag }}
     {{ 'promo-popup.css' | asset_url | stylesheet_tag }}
+    {%- if request.locale.iso_code contains 'ar' -%}
+      <link rel="preconnect" href="https://fonts.googleapis.com">
+      <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+      <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+      {{ 'rtl.css' | asset_url | stylesheet_tag }}
+    {%- endif -%}
+    {%- capture ph_index -%}{% raw %}{{ index }}{% endraw %}{%- endcapture -%}
+    {%- capture ph_title -%}{% raw %}{{ title }}{% endraw %}{%- endcapture -%}
+    {%- capture ph_count -%}{% raw %}{{ count }}{% endraw %}{%- endcapture -%}
+    <script>
+      {% comment %} Locale strings for JS-rendered text (see assets/promo-popup.js, perfume-box-builder.js, engraving-cart.js) {% endcomment %}
+      window.OverlayI18n = {
+        locale: {{ request.locale.iso_code | json }},
+        rtl: {% if request.locale.iso_code contains 'ar' %}true{% else %}false{% endif %},
+        promo: {
+          add_3_more: {{ 'custom.promo.add_3_more' | t | json }},
+          add_2_more: {{ 'custom.promo.add_2_more' | t | json }},
+          add_1_more: {{ 'custom.promo.add_1_more' | t | json }},
+          unlocked_text: {{ 'custom.promo.unlocked_text' | t | json }},
+          card_add_3: {{ 'custom.promo.card_add_3' | t | json }},
+          card_add_2: {{ 'custom.promo.card_add_2' | t | json }},
+          card_add_1: {{ 'custom.promo.card_add_1' | t | json }},
+          card_unlocked: {{ 'custom.promo.card_unlocked' | t | json }}
+        },
+        builder: {
+          slot_filled: {{ 'custom.builder.slot_filled' | t: index: ph_index, title: ph_title | json }},
+          slot_empty: {{ 'custom.builder.slot_empty' | t: index: ph_index | json }},
+          remove: {{ 'custom.builder.remove' | t: title: ph_title | json }},
+          slot_summary_empty: {{ 'custom.builder.slot_summary_empty' | t | json }},
+          add_error: {{ 'custom.builder.add_error' | t | json }}
+        },
+        engraving: {
+          items_count: {{ 'custom.engraving.items_count' | t: count: ph_count | json }}
+        }
+      };
+    </script>
     <script src="{{ 'engraving-cart.js' | asset_url }}" defer></script>
     <script src="{{ 'promo-popup.js' | asset_url }}" defer></script>
 

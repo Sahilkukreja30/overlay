@@ -1,0 +1,25 @@
+{%- doc -%}
+  Outputs a product's scent notes as a normalised, pipe-delimited string, e.g. "|jasmine|vetiver|white flower|".
+  Used to compare notes between products with `contains`.
+
+  @param {product} product - The product whose custom.notes metafield is read
+{%- enddoc -%}
+{%- liquid
+  assign raw_notes = product.metafields.custom.notes.value | default: product.metafields.custom.notes
+  if raw_notes.first
+    assign notes_text = raw_notes | join: ','
+  else
+    assign notes_text = raw_notes
+  endif
+
+  assign notes_text = notes_text | downcase | replace: '•', ',' | replace: ' & ', ',' | replace: ' and ', ','
+  assign note_parts = notes_text | split: ','
+
+  echo '|'
+  for part in note_parts
+    assign note = part | strip
+    if note != blank
+      echo note | append: '|'
+    endif
+  endfor
+-%}

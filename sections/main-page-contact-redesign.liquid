@@ -262,11 +262,11 @@
      
 
         <h1 class="discovery-info__heading">
-          Get in Touch With Us <em>Today</em>
+          {{ 'custom.contact.heading' | t }} <em>{{ 'custom.contact.today' | t }}</em>
         </h1>
         
         <p class="discovery-info__description">
-          If you have any queries or collaboration requests, please feel free to reach out to us.
+          {{ 'custom.contact.intro' | t }}
         </p>
 
         <div class="discovery-info__details">
@@ -302,53 +302,53 @@
 
       <!-- Right Side: Form Card -->
       <div class="contact-form-card">
-        <div class="contact-form-card__title">Send a message</div>
+        <div class="contact-form-card__title">{{ 'custom.contact.send_message' | t }}</div>
         
         {%- form 'contact', id: 'ContactForm', class: 'discovery-form' -%}
           {%- if form.posted_successfully? -%}
             <div class="form-success-message" style="margin-bottom: 30px; color: #fff; font-weight: 600;">
-              MESSAGE SENT SUCCESSFULLY.
+              {{ 'custom.contact.message_sent' | t }}
             </div>
           {%- endif -%}
 
           <div class="discovery-form__field">
-            <label class="discovery-form__label" for="Discovery-Name">Your name</label>
+            <label class="discovery-form__label" for="Discovery-Name">{{ 'custom.contact.your_name' | t }}</label>
             <input
               class="discovery-form__input"
               type="text"
               name="contact[name]"
               id="Discovery-Name"
-              placeholder="Name"
+              placeholder="{{ 'custom.contact.placeholder_name' | t }}"
               required
             >
           </div>
 
           <div class="discovery-form__field">
-            <label class="discovery-form__label" for="Discovery-Email">Your email</label>
+            <label class="discovery-form__label" for="Discovery-Email">{{ 'custom.contact.your_email' | t }}</label>
             <input
               class="discovery-form__input"
               type="email"
               name="contact[email]"
               id="Discovery-Email"
-              placeholder="Email address"
+              placeholder="{{ 'custom.contact.placeholder_email' | t }}"
               required
             >
           </div>
 
           <div class="discovery-form__field">
-            <label class="discovery-form__label" for="Discovery-Message">Message</label>
+            <label class="discovery-form__label" for="Discovery-Message">{{ 'custom.contact.message' | t }}</label>
             <textarea
               class="discovery-form__input"
               rows="4"
               name="contact[body]"
               id="Discovery-Message"
-              placeholder="How can we help?"
+              placeholder="{{ 'custom.contact.placeholder_message' | t }}"
             ></textarea>
           </div>
 
           <div class="discovery-form__submit">
             <button type="submit" class="discovery-form__button">
-              Submit
+              {{ 'custom.contact.submit' | t }}
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
             </button>
           </div>

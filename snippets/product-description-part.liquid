@@ -11,11 +11,11 @@
       <button class="description-accordion-trigger" aria-expanded="false">
         <span class="description-accordion-title">
           {%- if part == 'description' -%}
-            Description
+            {{ 'custom.product.description' | t }}
           {%- elsif part == 'notes' -%}
-            Notes
+            {{ 'custom.product.notes' | t }}
           {%- elsif part == 'feels-like' -%}
-            Feels Like
+            {{ 'custom.product.feels_like' | t }}
           {%- endif -%}
         </span>
         <span class="description-accordion-icon">
@@ -189,8 +189,17 @@
           
         const normalized = plainText.replace(/\r\n/g, "\n");
         
-        const notesMatch = normalized.match(/(?:^|\n)[ \t]*(NOTES)[ \t]*:?[ \t]*(?:\n|$)/i);
-        const feelsLikeMatch = normalized.match(/(?:^|\n)[ \t]*(FEELS[ \t]+LIKE)[ \t]*:?[ \t]*(?:\n|$)/i);
+        // Section headings in the description. English first, then the usual Arabic translations of them.
+        let notesMatch = normalized.match(/(?:^|\n)[ \t]*(NOTES|النوتات العطرية|المكونات العطرية|النوتات|المكونات|نوتات)[ \t]*[:：]?[ \t]*(?:\n|$)/i);
+        let feelsLikeMatch = normalized.match(/(?:^|\n)[ \t]*(FEELS[ \t]+LIKE|إحساسه|الإحساس|إحساس|شعوره|يشبه|يبدو مثل|تبدو مثل)[ \t]*[:：]?[ \t]*(?:\n|$)/i);
+        // Any other language: description, notes and feels-like are the 1st, 2nd and 3rd "Heading:" lines.
+        if (!notesMatch && !feelsLikeMatch) {
+          const headings = Array.from(normalized.matchAll(/(?:^|\n)[ \t]*[^\n:：]{2,40}[:：][ \t]*(?=\n|$)/g));
+          if (headings.length >= 3) {
+            notesMatch = headings[1];
+            feelsLikeMatch = headings[2];
+          }
+        }
         
         let description = normalized;
         let notes = "";

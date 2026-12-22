@@ -6,7 +6,7 @@
 <dialog id="PromoPopup" class="promo-popup" aria-hidden="true">
   <div class="promo-popup__overlay"></div>
   <div class="promo-popup__container">
-    <button type="button" class="promo-popup__close" aria-label="Close popup">
+    <button type="button" class="promo-popup__close" aria-label="{{ 'custom.promo.close' | t }}">
       <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
         <path d="M15 5L5 15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
         <path d="M5 5L15 15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -15,12 +15,12 @@
     
     <div class="promo-popup__content">
       <div class="promo-popup__left">
-        <div class="promo-popup__badge">EXCLUSIVE OFFER</div>
-        <h2 class="promo-popup__title">BUY 3 GET<br><span class="highlight">A SPECIAL DISCOUNT</span></h2>
-        <p class="promo-popup__text" data-promo-text>Add 2 more items to unlock a special discount</p>
+        <div class="promo-popup__badge">{{ 'custom.promo.badge' | t }}</div>
+        <h2 class="promo-popup__title">{{ 'custom.promo.title_html' | t }}</h2>
+        <p class="promo-popup__text" data-promo-text>{{ 'custom.promo.popup_text' | t }}</p>
         
         <div class="promo-popup__actions">
-          <a href="/collections/all" class="promo-popup__btn">SHOP THE COLLECTION</a>
+          <a href="/collections/all" class="promo-popup__btn">{{ 'custom.promo.shop_collection' | t }}</a>
         </div>
       </div>
     </div>

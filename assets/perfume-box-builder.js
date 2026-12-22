@@ -1,5 +1,11 @@
 import { CartAddEvent } from '@theme/events';
 
+// Strings come from the theme locale (window.OverlayI18n, see layout/theme.liquid); English is the fallback.
+const i18n = (key, fallback, vars = {}) => {
+  const str = (window.OverlayI18n && window.OverlayI18n.builder && window.OverlayI18n.builder[key]) || fallback;
+  return str.replace(/\{\{\s*(\w+)\s*\}\}/g, (_, name) => (vars[name] == null ? '' : vars[name]));
+};
+
 /**
  * <perfume-box-builder>
  * Select up to N perfumes (repeats allowed). Each pick animates a bottle flying
@@ -374,7 +380,7 @@ class PerfumeBoxBuilder extends HTMLElement {
     holder.append(bottle);
     this.slotItem[i] = item;
     slot.classList.add('is-filled');
-    slot.setAttribute('aria-label', `Slot ${i + 1}: ${item.title}. Click to remove`);
+    slot.setAttribute('aria-label', i18n('slot_filled', 'Slot {{ index }}: {{ title }}. Click to remove', { index: i + 1, title: item.title }));
     const pulse = () => {
       slot.classList.remove('is-pulse');
       void slot.offsetWidth;
@@ -440,7 +446,7 @@ class PerfumeBoxBuilder extends HTMLElement {
       holder.append(img);
     }
     slot.classList.toggle('is-filled', !!item);
-    slot.setAttribute('aria-label', item ? `Slot ${i + 1}: ${item.title}. Click to remove` : `Empty slot ${i + 1}`);
+    slot.setAttribute('aria-label', item ? i18n('slot_filled', 'Slot {{ index }}: {{ title }}. Click to remove', { index: i + 1, title: item.title }) : i18n('slot_empty', 'Empty slot {{ index }}', { index: i + 1 }));
     if (pulse) {
       slot.classList.remove('is-pulse');
       void slot.offsetWidth;
@@ -474,12 +480,12 @@ class PerfumeBoxBuilder extends HTMLElement {
         li.querySelector('.pbb__summary-name').textContent = p.title;
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.setAttribute('aria-label', `Remove ${p.title}`);
+        btn.setAttribute('aria-label', i18n('remove', 'Remove {{ title }}', { title: p.title }));
         btn.textContent = '×';
         btn.addEventListener('click', () => this.removeAt(i));
         li.append(btn);
       } else {
-        li.querySelector('.pbb__summary-name').textContent = 'Empty';
+        li.querySelector('.pbb__summary-name').textContent = i18n('slot_summary_empty', 'Empty');
       }
       this.summary.append(li);
     }
@@ -549,7 +555,7 @@ class PerfumeBoxBuilder extends HTMLElement {
       this.querySelector('[data-gift-fields]')?.setAttribute('hidden', '');
       this.render();
     } catch (e) {
-      this.say(e.message || 'Could not add to cart', true);
+      this.say(e.message || i18n('add_error', 'Could not add to cart'), true);
       this.atc.disabled = false;
     }
   }

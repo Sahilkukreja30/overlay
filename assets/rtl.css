@@ -1,0 +1,55 @@
+/*
+ * Arabic / RTL overrides — only loaded when the storefront language is Arabic (see layout/theme.liquid).
+ * The base theme uses logical properties, so this file only covers typography and the custom sections
+ * that were written with physical left/right values.
+ */
+
+html[dir='rtl'] {
+  --font-arabic: 'Cairo', 'Segoe UI', Tahoma, Arial, sans-serif;
+}
+
+/* Arabic script needs a font that has the glyphs, and must never be letter-spaced or uppercased:
+   letter-spacing breaks the joined letterforms. */
+html[dir='rtl'] body,
+html[dir='rtl'] body *:not(svg):not(svg *):not(i) {
+  font-family: var(--font-arabic) !important;
+  letter-spacing: normal !important;
+  text-transform: none !important;
+}
+
+/* Keep the Arabic engraving preview on its decorative handwriting font */
+html[dir='rtl'] .preview-font-arabic {
+  font-family: 'The Year of Handicraft Regular', var(--font-arabic) !important;
+}
+
+/* Latin-only values (emails, handles, prices, phone numbers) stay left-to-right inside RTL text */
+html[dir='rtl'] a[href^='mailto:'],
+html[dir='rtl'] a[href^='tel:'],
+html[dir='rtl'] input[type='email'],
+html[dir='rtl'] input[type='tel'] {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+/* Directional arrows in the custom carousels */
+html[dir='rtl'] .pbb__arrows svg,
+html[dir='rtl'] .carousel-control svg {
+  transform: scaleX(-1);
+}
+
+/* Inputs/placeholders follow the reading direction */
+html[dir='rtl'] input,
+html[dir='rtl'] textarea {
+  text-align: start;
+}
+
+/* The header keeps its English layout (logo, menu and icons in the same places) in Arabic.
+   Only the text inside it is Arabic; the mobile menu drawer still reads right-to-left. */
+html[dir='rtl'] #header-group,
+html[dir='rtl'] #header-component {
+  direction: ltr;
+}
+
+html[dir='rtl'] #header-component :is(.menu-drawer, dialog) {
+  direction: rtl;
+}

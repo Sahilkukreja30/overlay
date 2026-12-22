@@ -1,3 +1,25 @@
+{%- comment -%}localized-template-text: Arabic fallback for homepage text that still holds its English value{%- endcomment -%}
+{%- liquid
+  assign ar_site = false
+  if request.locale.iso_code contains 'ar'
+    assign ar_site = true
+  endif
+  assign loc_heading = section.settings.heading
+  assign cmp_heading = loc_heading | strip_html | newline_to_br | split: '<br />' | first | strip | slice: 0, 20
+  if ar_site and cmp_heading == 'ALL OVER'
+    assign loc_heading = 'custom.defaults.tpl_overlay_modern_hero_heading' | t
+  endif
+  assign loc_description = section.settings.description
+  assign cmp_description = loc_description | strip_html | newline_to_br | split: '<br />' | first | strip | slice: 0, 20
+  if ar_site and cmp_description == 'MADE TO BE MIXED'
+    assign loc_description = 'custom.defaults.tpl_overlay_modern_hero_description' | t
+  endif
+  assign loc_button_label = section.settings.button_label
+  assign cmp_button_label = loc_button_label | strip_html | newline_to_br | split: '<br />' | first | strip | slice: 0, 20
+  if ar_site and cmp_button_label == 'EXPLORE COLLECTION'
+    assign loc_button_label = 'custom.defaults.tpl_overlay_modern_hero_button_label' | t
+  endif
+-%}
 {%- liquid
   assign section_id = 'section-' | append: section.id
 -%}
@@ -280,21 +302,21 @@
     <!-- Foreground Content Layer -->
     <div class="overlay-hero__content">
 
-      {%- if section.settings.heading != blank -%}
+      {%- if loc_heading != blank -%}
         <h1 class="overlay-hero__heading hero-animate hero-animate--fade-up">
-          {{ section.settings.heading | newline_to_br }}
+          {{ loc_heading | newline_to_br }}
         </h1>
       {%- endif -%}
 
-      {%- if section.settings.description != blank -%}
+      {%- if loc_description != blank -%}
         <p class="overlay-hero__description hero-animate hero-animate--fade-up hero-animate--d4">
-          {{ section.settings.description }}
+          {{ loc_description }}
         </p>
       {%- endif -%}
 
-      {%- if section.settings.button_label != blank and section.settings.button_link != blank -%}
+      {%- if loc_button_label != blank and section.settings.button_link != blank -%}
         <a href="{{ section.settings.button_link }}" class="overlay-hero__cta hero-animate hero-animate--fade-up hero-animate--d5">
-          {{ section.settings.button_label }}
+          {{ loc_button_label }}
         </a>
       {%- endif -%}
 

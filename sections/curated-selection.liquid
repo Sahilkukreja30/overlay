@@ -1,16 +1,28 @@
+{%- comment -%}localized-template-text: Arabic fallback for homepage text that still holds its English value{%- endcomment -%}
+{%- liquid
+  assign ar_site = false
+  if request.locale.iso_code contains 'ar'
+    assign ar_site = true
+  endif
+  assign loc_heading = section.settings.heading
+  assign cmp_heading = loc_heading | strip_html | newline_to_br | split: '<br />' | first | strip | slice: 0, 20
+  if ar_site and cmp_heading == 'THE COLLECTION'
+    assign loc_heading = 'custom.defaults.tpl_curated_selection_heading' | t
+  endif
+-%}
 {{ 'curated-selection.css' | asset_url | stylesheet_tag }}
 
 <curated-selection class="curated-selection page-width-normal">
   <div class="curated-selection__header">
     <div class="curated-selection__title reveal reveal--fade-up">
       <span class="curated-selection__eyebrow">{{ section.settings.eyebrow }}</span>
-      <h2 class="curated-selection__heading">{{ section.settings.heading }}</h2>
+      <h2 class="curated-selection__heading">{{ loc_heading }}</h2>
     </div>
     <div class="curated-selection__controls">
-      <button class="carousel-control prev" aria-label="Previous">
+      <button class="carousel-control prev" aria-label="{{ 'custom.builder.previous' | t }}">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M15 18L9 12L15 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
-      <button class="carousel-control next" aria-label="Next">
+      <button class="carousel-control next" aria-label="{{ 'custom.builder.next' | t }}">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M9 18L15 12L9 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
     </div>
@@ -33,7 +45,7 @@
               <form method="post" action="/cart/add" class="curated-selection__quick-add">
                 <input type="hidden" name="id" ref="variantId" value="{{ product.variants.first.id }}">
                 <input type="hidden" name="quantity" value="1">
-                <button type="submit" class="curated-selection__add-btn" aria-label="Add to cart">
+                <button type="submit" class="curated-selection__add-btn" aria-label="{{ 'custom.curated.add_to_cart' | t }}">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 5V19M5 12H19" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 </button>
               </form>
@@ -76,12 +88,12 @@
             </div>
             <div class="curated-selection__info">
               <div class="curated-selection__info-top">
-                <h3 class="curated-selection__product-title">PRODUCT NAME</h3>
+                <h3 class="curated-selection__product-title">{{ 'custom.curated.product_name' | t }}</h3>
                 <span class="curated-selection__price">$180</span>
               </div>
               <div class="curated-selection__tags">
-                <span class="curated-selection__tag">NOTE 1</span>
-                <span class="curated-selection__tag">NOTE 2</span>
+                <span class="curated-selection__tag">{{ 'custom.curated.note_1' | t }}</span>
+                <span class="curated-selection__tag">{{ 'custom.curated.note_2' | t }}</span>
               </div>
             </div>
           </div>

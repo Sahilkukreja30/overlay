@@ -1,0 +1,1087 @@
+{%- comment -%}localized-template-text: Arabic fallback for homepage text that still holds its English value{%- endcomment -%}
+{%- liquid
+  assign ar_site = false
+  if request.locale.iso_code contains 'ar'
+    assign ar_site = true
+  endif
+  assign loc_eyebrow = section.settings.eyebrow
+  assign cmp_eyebrow = loc_eyebrow | strip_html | newline_to_br | split: '<br />' | first | strip | slice: 0, 20
+  if ar_site and cmp_eyebrow == 'WATCH & SHOP'
+    assign loc_eyebrow = 'custom.defaults.tpl_watch_and_shop_eyebrow' | t
+  endif
+  assign loc_heading = section.settings.heading
+  assign cmp_heading = loc_heading | strip_html | newline_to_br | split: '<br />' | first | strip | slice: 0, 20
+  if ar_site and cmp_heading == 'SEE IT IN ACTION'
+    assign loc_heading = 'custom.defaults.tpl_watch_and_shop_heading' | t
+  endif
+-%}
+{%- comment -%}localized-defaults: on the Arabic storefront, settings still holding their untranslated English default fall back to the theme's Arabic text{%- endcomment -%}
+{%- liquid
+  assign ar_site = false
+  if request.locale.iso_code contains 'ar'
+    assign ar_site = true
+  endif
+  assign loc_description = section.settings.description
+  assign cmp_description = loc_description | strip_html | strip | slice: 0, 20
+  if ar_site and cmp_description == 'Tap a video to watch'
+    assign loc_description = 'custom.defaults.watch_and_shop_description' | t
+  endif
+  assign loc_add_label = section.settings.add_label
+  assign cmp_add_label = loc_add_label | strip_html | strip | slice: 0, 20
+  if ar_site and cmp_add_label == 'Add to cart'
+    assign loc_add_label = 'custom.defaults.watch_and_shop_add_label' | t
+  endif
+  assign loc_adding_label = section.settings.adding_label
+  assign cmp_adding_label = loc_adding_label | strip_html | strip | slice: 0, 20
+  if ar_site and cmp_adding_label == 'Adding…'
+    assign loc_adding_label = 'custom.defaults.watch_and_shop_adding_label' | t
+  endif
+  assign loc_sold_out_label = section.settings.sold_out_label
+  assign cmp_sold_out_label = loc_sold_out_label | strip_html | strip | slice: 0, 20
+  if ar_site and cmp_sold_out_label == 'Sold out'
+    assign loc_sold_out_label = 'custom.defaults.watch_and_shop_sold_out_label' | t
+  endif
+  assign loc_details_label = section.settings.details_label
+  assign cmp_details_label = loc_details_label | strip_html | strip | slice: 0, 20
+  if ar_site and cmp_details_label == 'View full details'
+    assign loc_details_label = 'custom.defaults.watch_and_shop_details_label' | t
+  endif
+  assign loc_watch_label = section.settings.watch_label
+  assign cmp_watch_label = loc_watch_label | strip_html | strip | slice: 0, 20
+  if ar_site and cmp_watch_label == 'Watch video'
+    assign loc_watch_label = 'custom.defaults.watch_and_shop_watch_label' | t
+  endif
+  assign loc_close_label = section.settings.close_label
+  assign cmp_close_label = loc_close_label | strip_html | strip | slice: 0, 20
+  if ar_site and cmp_close_label == 'Close'
+    assign loc_close_label = 'custom.defaults.watch_and_shop_close_label' | t
+  endif
+  assign loc_sound_label = section.settings.sound_label
+  assign cmp_sound_label = loc_sound_label | strip_html | strip | slice: 0, 20
+  if ar_site and cmp_sound_label == 'Toggle sound'
+    assign loc_sound_label = 'custom.defaults.watch_and_shop_sound_label' | t
+  endif
+  assign loc_prev_label = section.settings.prev_label
+  assign cmp_prev_label = loc_prev_label | strip_html | strip | slice: 0, 20
+  if ar_site and cmp_prev_label == 'Previous video'
+    assign loc_prev_label = 'custom.defaults.watch_and_shop_prev_label' | t
+  endif
+  assign loc_next_label = section.settings.next_label
+  assign cmp_next_label = loc_next_label | strip_html | strip | slice: 0, 20
+  if ar_site and cmp_next_label == 'Next video'
+    assign loc_next_label = 'custom.defaults.watch_and_shop_next_label' | t
+  endif
+-%}
+{%- liquid
+  assign has_content = false
+  for block in section.blocks
+    if block.settings.video != blank or block.settings.poster != blank
+      assign has_content = true
+      break
+    endif
+  endfor
+-%}
+
+{%- if has_content or request.design_mode -%}
+  <watch-and-shop
+    class="wns"
+    style="--wns-cols: {{ section.settings.columns }};"
+    data-section-id="{{ section.id }}"
+  >
+    <div class="wns__inner page-width-normal">
+      <header class="wns__header">
+        {%- if loc_eyebrow != blank -%}
+          <span class="wns__eyebrow">{{ loc_eyebrow }}</span>
+        {%- endif -%}
+        {%- if loc_heading != blank -%}
+          <h2 class="wns__heading">{{ loc_heading }}</h2>
+        {%- endif -%}
+        {%- if loc_description != blank -%}
+          <p class="wns__description">{{ loc_description }}</p>
+        {%- endif -%}
+      </header>
+
+      <ul class="wns__list" role="list">
+        {%- assign idx = 0 -%}
+        {%- for block in section.blocks -%}
+          {%- assign video = block.settings.video -%}
+          {%- assign poster_image = block.settings.poster | default: video.preview_image -%}
+          {%- assign p = block.settings.product -%}
+
+          {%- if video == blank and block.settings.poster == blank -%}
+            {%- if request.design_mode -%}
+              <li class="wns__slide" {{ block.shopify_attributes }}>
+                <div class="wns-card wns-card--empty">
+                  <span class="wns-card__empty-text">{{ 'custom.video.add_video' | t }}</span>
+                </div>
+              </li>
+            {%- endif -%}
+            {%- continue -%}
+          {%- endif -%}
+
+          {%- assign card_label = block.settings.caption | default: p.title | default: 'Video' -%}
+
+          <li class="wns__slide" {{ block.shopify_attributes }}>
+            <button
+              type="button"
+              class="wns-card"
+              data-wns-card
+              data-index="{{ idx }}"
+              aria-label="{{ loc_watch_label | escape }}: {{ card_label | escape }}"
+            >
+              <span class="wns-card__media">
+                {%- if poster_image != blank -%}
+                  {{ poster_image | image_url: width: 600 | image_tag: loading: 'lazy', class: 'wns-card__poster', alt: card_label, widths: '300, 450, 600', sizes: '(min-width: 990px) 22vw, 60vw' }}
+                {%- endif -%}
+                {%- if video != blank -%}
+                  {{ video | video_tag: autoplay: false, loop: true, muted: true, playsinline: true, preload: 'none', controls: false, class: 'wns-card__video' }}
+                {%- endif -%}
+                <span class="wns-card__play" aria-hidden="true">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a.8.8 0 0 0 1.2.7l12-7.5a.8.8 0 0 0 0-1.4l-12-7.5A.8.8 0 0 0 7 4.5Z"></path></svg>
+                </span>
+              </span>
+
+              {%- if p != blank -%}
+                <span class="wns-card__chip">
+                  {%- if p.featured_media -%}
+                    <span class="wns-card__chip-image">
+                      {{ p.featured_media | image_url: width: 120 | image_tag: loading: 'lazy', alt: '' }}
+                    </span>
+                  {%- endif -%}
+                  <span class="wns-card__chip-text">
+                    <span class="wns-card__chip-title">{{ p.title }}</span>
+                    <span class="wns-card__chip-price">{{ p.price | money_without_trailing_zeros }}</span>
+                  </span>
+                  <span class="wns-card__chip-plus" aria-hidden="true">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>
+                  </span>
+                </span>
+              {%- endif -%}
+            </button>
+          </li>
+          {%- assign idx = idx | plus: 1 -%}
+        {%- endfor -%}
+      </ul>
+    </div>
+
+    <dialog class="wns-modal" data-wns-dialog aria-label="{{ loc_heading | escape }}">
+      <button type="button" class="wns-modal__close" data-wns-close aria-label="{{ loc_close_label | escape }}">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"></path></svg>
+      </button>
+
+      {%- for block in section.blocks -%}
+        {%- assign video = block.settings.video -%}
+        {%- assign poster_image = block.settings.poster | default: video.preview_image -%}
+        {%- assign p = block.settings.product -%}
+        {%- if video == blank and block.settings.poster == blank -%}
+          {%- continue -%}
+        {%- endif -%}
+
+        <div class="wns-item" data-wns-item data-product-id="{{ p.id }}" hidden>
+          <div class="wns-item__video" data-wns-stage>
+            {%- if video != blank -%}
+              {{ video | video_tag: autoplay: false, loop: true, muted: false, playsinline: true, preload: 'none', controls: false, class: 'wns-item__player' }}
+            {%- elsif poster_image != blank -%}
+              {{ poster_image | image_url: width: 900 | image_tag: loading: 'lazy', class: 'wns-item__player', alt: block.settings.caption | default: p.title }}
+            {%- endif -%}
+
+            <span class="wns-item__progress" aria-hidden="true"><span data-wns-progress></span></span>
+            <span class="wns-item__paused" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a.8.8 0 0 0 1.2.7l12-7.5a.8.8 0 0 0 0-1.4l-12-7.5A.8.8 0 0 0 7 4.5Z"></path></svg>
+            </span>
+
+            {%- if video != blank -%}
+              <button type="button" class="wns-item__sound" data-wns-sound aria-pressed="true" aria-label="{{ loc_sound_label | escape }}">
+                <svg class="wns-icon-on" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5Z"></path><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"></path></svg>
+                <svg class="wns-icon-off" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5Z"></path><path d="m22 9-6 6M16 9l6 6"></path></svg>
+              </button>
+            {%- endif -%}
+          </div>
+
+          {%- if p != blank or block.settings.caption != blank -%}
+            <div class="wns-item__panel">
+              {%- if block.settings.caption != blank -%}
+                <p class="wns-item__caption">{{ block.settings.caption }}</p>
+              {%- endif -%}
+
+              {%- if p != blank -%}
+                <a href="{{ p.url }}" class="wns-item__product">
+                  <span class="wns-item__product-image">
+                    {%- if p.featured_media -%}
+                      {{ p.featured_media | image_url: width: 480 | image_tag: loading: 'lazy', alt: p.title, widths: '160, 240, 480', sizes: '(min-width: 750px) 160px, 72px' }}
+                    {%- endif -%}
+                  </span>
+                  <span class="wns-item__product-text">
+                    <span class="wns-item__title">{{ p.title }}</span>
+                    <span class="wns-item__price">{{ p.price | money_without_trailing_zeros }}</span>
+                    {%- liquid
+                      assign raw_notes = p.metafields.custom.notes.value | default: p.metafields.custom.notes
+                      if raw_notes.first
+                        assign notes_text = raw_notes | join: ', '
+                      else
+                        assign notes_text = raw_notes
+                      endif
+                    -%}
+                    {%- if notes_text != blank -%}
+                      <span class="wns-item__notes">{{ notes_text | strip_html | truncate: 70 }}</span>
+                    {%- endif -%}
+                  </span>
+                </a>
+
+                <product-form-component
+                  data-section-id="{{ section.id }}"
+                  data-product-id="{{ p.id }}"
+                  on:submit="/handleSubmit"
+                >
+                  <div class="visually-hidden" aria-live="assertive" role="status" aria-atomic="true" ref="liveRegion"></div>
+                  <form method="post" action="{{ routes.cart_add_url }}" class="wns-form">
+                    {%- if p.variants.size > 1 -%}
+                      <select name="id" class="wns-select" aria-label="{{ p.options_with_values.first.name | escape }}">
+                        {%- for variant in p.variants -%}
+                          <option value="{{ variant.id }}"{% unless variant.available %} disabled{% endunless %}{% if variant == p.selected_or_first_available_variant %} selected{% endif %}>
+                            {{- variant.title }} · {{ variant.price | money_without_trailing_zeros -}}
+                          </option>
+                        {%- endfor -%}
+                      </select>
+                    {%- else -%}
+                      <input type="hidden" name="id" ref="variantId" value="{{ p.selected_or_first_available_variant.id }}">
+                    {%- endif -%}
+                    <input type="hidden" name="quantity" value="1">
+                    <button type="submit" class="wns-atc" {% unless p.available %}disabled{% endunless %}>
+                      <span class="wns-atc__label">{% if p.available %}{{ loc_add_label }}{% else %}{{ loc_sold_out_label }}{% endif %}</span>
+                      <span class="wns-atc__loading">{{ loc_adding_label }}</span>
+                    </button>
+                  </form>
+                </product-form-component>
+
+                <a href="{{ p.url }}" class="wns-item__details">{{ loc_details_label }}</a>
+              {%- endif -%}
+            </div>
+          {%- endif -%}
+        </div>
+      {%- endfor -%}
+
+      <div class="wns-modal__nav">
+        <button type="button" class="wns-modal__arrow" data-wns-prev aria-label="{{ loc_prev_label | escape }}">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15 6-6 6 6"></path></svg>
+        </button>
+        <button type="button" class="wns-modal__arrow" data-wns-next aria-label="{{ loc_next_label | escape }}">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg>
+        </button>
+      </div>
+    </dialog>
+  </watch-and-shop>
+{%- endif -%}
+
+{% stylesheet %}
+  .wns {
+    display: block;
+    position: relative;
+    z-index: 2;
+    padding: 56px 0 64px;
+    background: var(--color-base-background-1, #fff);
+    color: var(--color-foreground);
+  }
+
+  .wns__header {
+    margin-bottom: 28px;
+    text-align: center;
+  }
+
+  .wns__eyebrow {
+    display: block;
+    margin-bottom: 10px;
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    opacity: 0.55;
+  }
+
+  .wns__heading {
+    margin: 0;
+    font-family: var(--font-heading--family), sans-serif;
+    font-size: 1.6rem;
+    font-weight: 500;
+    line-height: 1.1;
+    text-transform: uppercase;
+  }
+
+  .wns__description {
+    max-width: 480px;
+    margin: 12px auto 0;
+    font-size: 14px;
+    opacity: 0.65;
+  }
+
+  /* Mobile: swipeable row. Desktop: grid. */
+  .wns__list {
+    list-style: none;
+    display: flex;
+    gap: 12px;
+    margin: 0 calc(var(--page-margin, 20px) * -1);
+    padding: 0 var(--page-margin, 20px);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--page-margin, 20px);
+    scrollbar-width: none;
+  }
+
+  .wns__list::-webkit-scrollbar {
+    display: none;
+  }
+
+  .wns__slide {
+    flex: 0 0 62%;
+    scroll-snap-align: start;
+  }
+
+  @media (min-width: 750px) {
+    .wns__list {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin: 0;
+      padding: 0;
+      overflow: visible;
+    }
+
+    .wns__slide {
+      flex: none;
+    }
+  }
+
+  @media (min-width: 990px) {
+    .wns__list {
+      grid-template-columns: repeat(var(--wns-cols, 4), minmax(0, 1fr));
+    }
+  }
+
+  /* Card */
+  .wns-card {
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: #111;
+    color: #fff;
+    text-align: start;
+    cursor: pointer;
+    overflow: hidden;
+  }
+
+  .wns-card:focus-visible {
+    outline: 2px solid #000;
+    outline-offset: 3px;
+  }
+
+  .wns-card__media {
+    position: relative;
+    display: block;
+    aspect-ratio: 9 / 14;
+    overflow: hidden;
+  }
+
+  .wns-card__poster,
+  .wns-card__video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.9s cubic-bezier(0.165, 0.84, 0.44, 1);
+  }
+
+  .wns-card__video {
+    opacity: 0;
+    transition: opacity 0.5s ease, transform 0.9s cubic-bezier(0.165, 0.84, 0.44, 1);
+  }
+
+  .wns-card.is-playing .wns-card__video {
+    opacity: 1;
+  }
+
+  .wns-card:hover .wns-card__poster,
+  .wns-card:hover .wns-card__video {
+    transform: scale(1.04);
+  }
+
+  .wns-card__media::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 45%;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.55), transparent);
+    pointer-events: none;
+  }
+
+  .wns-card__play {
+    position: absolute;
+    top: 10px;
+    inset-inline-end: 10px;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(6px);
+    color: #fff;
+  }
+
+  .wns-card__chip {
+    position: absolute;
+    inset: auto 8px 8px 8px;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 10px 6px 6px;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(8px);
+    color: #000;
+  }
+
+  .wns-card__chip-image {
+    display: block;
+    flex-shrink: 0;
+    width: 38px;
+    height: 38px;
+    background: #f4f4f3;
+  }
+
+  .wns-card__chip-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+
+  .wns-card__chip-text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+  }
+
+  .wns-card__chip-title {
+    overflow: hidden;
+    font-family: var(--font-galderglynn, inherit);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-overflow: ellipsis;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .wns-card__chip-price {
+    font-size: 11px;
+    opacity: 0.6;
+  }
+
+  .wns-card__chip-plus {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    border: 1px solid rgba(0, 0, 0, 0.2);
+    transition: background 0.3s ease, color 0.3s ease;
+  }
+
+  .wns-card:hover .wns-card__chip-plus {
+    background: #000;
+    border-color: #000;
+    color: #fff;
+  }
+
+  .wns-card--empty {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 9 / 14;
+    background: #f1f1f0;
+    color: #000;
+    cursor: default;
+  }
+
+  .wns-card__empty-text {
+    padding: 16px;
+    font-size: 12px;
+    text-align: center;
+    opacity: 0.5;
+  }
+
+  /* Modal */
+  .wns-modal {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: #000;
+    color: #fff;
+    overflow: hidden;
+  }
+
+  .wns-modal::backdrop {
+    background: rgba(0, 0, 0, 0.75);
+  }
+
+  .wns-item[hidden] {
+    display: none;
+  }
+
+  .wns-item {
+    position: relative;
+    width: 100%;
+    height: 100%;
+  }
+
+  .wns-item__video {
+    position: absolute;
+    inset: 0;
+    background: #000;
+    cursor: pointer;
+  }
+
+  .wns-item__player {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .wns-item__progress {
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 2px;
+    background: rgba(255, 255, 255, 0.25);
+  }
+
+  .wns-item__progress > span {
+    display: block;
+    width: 0;
+    height: 100%;
+    background: #fff;
+  }
+
+  .wns-item__paused {
+    position: absolute;
+    top: 50%;
+    inset-inline-start: 50%;
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    margin: -32px 0 0 -32px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(6px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+  }
+
+  .wns-item.is-paused .wns-item__paused {
+    opacity: 1;
+  }
+
+  .wns-item__sound,
+  .wns-modal__close,
+  .wns-modal__arrow {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(6px);
+    color: #fff;
+    cursor: pointer;
+    transition: background 0.25s ease;
+  }
+
+  .wns-item__sound:hover,
+  .wns-modal__close:hover,
+  .wns-modal__arrow:hover {
+    background: rgba(0, 0, 0, 0.8);
+  }
+
+  .wns-item__sound {
+    position: absolute;
+    top: 16px;
+    inset-inline-start: 14px;
+  }
+
+  .wns-item__sound[aria-pressed='true'] .wns-icon-off,
+  .wns-item__sound[aria-pressed='false'] .wns-icon-on {
+    display: none;
+  }
+
+  .wns-modal__close {
+    position: absolute;
+    top: 14px;
+    inset-inline-end: 14px;
+    z-index: 5;
+  }
+
+  .wns-modal__nav {
+    position: absolute;
+    top: 50%;
+    inset-inline-end: 14px;
+    z-index: 4;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    transform: translateY(-50%);
+  }
+
+  .wns-modal__nav[hidden] {
+    display: none;
+  }
+
+  /* Mobile: product panel is a sheet over the full-screen video */
+  .wns-item__panel {
+    position: absolute;
+    inset: auto 0 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 14px 16px calc(14px + env(safe-area-inset-bottom));
+    background: #fff;
+    color: #000;
+  }
+
+  .wns-item__caption {
+    margin: 0;
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    opacity: 0.55;
+  }
+
+  .wns-item__product {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .wns-item__product-image {
+    display: block;
+    width: 64px;
+    height: 64px;
+    flex-shrink: 0;
+    background: #f4f4f3;
+  }
+
+  .wns-item__product-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+
+  .wns-item__product-text {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+  }
+
+  .wns-item__title {
+    font-family: var(--font-galderglynn, inherit);
+    font-size: 14px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .wns-item__price {
+    font-size: 13px;
+    opacity: 0.65;
+  }
+
+  .wns-item__notes {
+    display: none;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    opacity: 0.5;
+  }
+
+  .wns-form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .wns-select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid rgba(0, 0, 0, 0.2);
+    border-radius: 0;
+    background: #fff;
+    color: #000;
+    font: inherit;
+    font-size: 14px;
+  }
+
+  .wns-atc {
+    position: relative;
+    width: 100%;
+    padding: 15px 18px;
+    border: 1px solid #000;
+    border-radius: 0;
+    background: #000;
+    color: #fff;
+    font-family: var(--font-galderglynn, inherit);
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.3s ease, color 0.3s ease;
+  }
+
+  .wns-atc:hover:not(:disabled) {
+    background: #fff;
+    color: #000;
+  }
+
+  .wns-atc:disabled {
+    background: #e5e5e5;
+    border-color: #e5e5e5;
+    color: #777;
+    cursor: not-allowed;
+  }
+
+  .wns-atc__loading {
+    display: none;
+  }
+
+  .wns-atc.is-loading .wns-atc__label {
+    display: none;
+  }
+
+  .wns-atc.is-loading .wns-atc__loading {
+    display: inline;
+  }
+
+  .wns-item__details {
+    align-self: center;
+    padding-bottom: 3px;
+    border-bottom: 1px solid currentColor;
+    color: #000;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-decoration: none;
+    text-transform: uppercase;
+  }
+
+  /* Desktop: centred two-column modal, video left and product right */
+  @media (min-width: 750px) {
+    .wns-modal {
+      inset: 0;
+      width: fit-content;
+      height: min(90vh, 760px);
+      margin: auto;
+      background: #fff;
+    }
+
+    .wns-item {
+      display: grid;
+      grid-template-columns: auto 380px;
+    }
+
+    .wns-item__video {
+      position: relative;
+      height: 100%;
+      aspect-ratio: 9 / 16;
+    }
+
+    .wns-item__panel {
+      position: static;
+      justify-content: center;
+      gap: 22px;
+      padding: 56px 32px 32px;
+      overflow-y: auto;
+    }
+
+    .wns-item__product {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 16px;
+    }
+
+    .wns-item__product-image {
+      width: 100%;
+      height: auto;
+      aspect-ratio: 1;
+    }
+
+    .wns-item__title {
+      font-size: 16px;
+    }
+
+    .wns-item__notes {
+      display: block;
+    }
+
+    .wns-modal__nav {
+      inset-inline-end: auto;
+      inset-inline-start: 14px;
+      top: auto;
+      bottom: 16px;
+      flex-direction: row;
+      transform: none;
+    }
+
+    .wns-modal__close {
+      background: rgba(0, 0, 0, 0.06);
+      color: #000;
+    }
+
+    .wns-modal__close:hover {
+      background: rgba(0, 0, 0, 0.14);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .wns-card__poster,
+    .wns-card__video,
+    .wns-card__chip-plus,
+    .wns-item__paused {
+      transition: none;
+    }
+  }
+{% endstylesheet %}
+
+<script>
+  if (!customElements.get('watch-and-shop')) {
+    customElements.define(
+      'watch-and-shop',
+      class extends HTMLElement {
+        connectedCallback() {
+          this.dialog = this.querySelector('[data-wns-dialog]');
+          this.items = Array.from(this.querySelectorAll('[data-wns-item]'));
+          this.cards = Array.from(this.querySelectorAll('[data-wns-card]'));
+          this.index = 0;
+          this.muted = false;
+          if (!this.dialog || !this.items.length) return;
+
+          this.cards.forEach((card, i) => card.addEventListener('click', () => this.open(i)));
+          this.querySelector('[data-wns-close]').addEventListener('click', () => this.close());
+          this.querySelector('[data-wns-prev]').addEventListener('click', () => this.go(-1));
+          this.querySelector('[data-wns-next]').addEventListener('click', () => this.go(1));
+          this.querySelector('.wns-modal__nav').hidden = this.items.length < 2;
+
+          /* Click on the dark backdrop closes the modal */
+          this.dialog.addEventListener('click', (e) => {
+            if (e.target === this.dialog) this.close();
+          });
+          this.dialog.addEventListener('close', () => this.onClosed());
+          this.dialog.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowDown') { e.preventDefault(); this.go(1); }
+            if (e.key === 'ArrowUp') { e.preventDefault(); this.go(-1); }
+          });
+
+          this.items.forEach((item) => {
+            const video = item.querySelector('video');
+            const bar = item.querySelector('[data-wns-progress]');
+            const stage = item.querySelector('[data-wns-stage]');
+
+            if (video) {
+              video.addEventListener('timeupdate', () => {
+                if (video.duration) bar.style.width = (video.currentTime / video.duration) * 100 + '%';
+              });
+              video.addEventListener('play', () => item.classList.remove('is-paused'));
+              video.addEventListener('pause', () => {
+                if (!video.ended && this.dialog.open && !item.hidden) item.classList.add('is-paused');
+              });
+              stage.addEventListener('click', (e) => {
+                if (e.target.closest('[data-wns-sound]')) return;
+                if (video.paused) video.play().catch(() => {});
+                else video.pause();
+              });
+            }
+
+            item.querySelector('[data-wns-sound]')?.addEventListener('click', () => this.setMuted(!this.muted));
+
+            /* Reels-style vertical swipe on touch screens */
+            let startY = null;
+            stage.addEventListener('touchstart', (e) => (startY = e.touches[0].clientY), { passive: true });
+            stage.addEventListener('touchend', (e) => {
+              if (startY === null) return;
+              const dy = e.changedTouches[0].clientY - startY;
+              startY = null;
+              if (Math.abs(dy) > 70) this.go(dy < 0 ? 1 : -1);
+            });
+
+            item.querySelector('form')?.addEventListener('submit', () => {
+              const btn = item.querySelector('.wns-atc');
+              btn.classList.add('is-loading');
+              setTimeout(() => btn.classList.remove('is-loading'), 4000);
+            });
+          });
+
+          this.onCartUpdate = (e) => {
+            const data = e.detail && e.detail.data;
+            if (!data) return;
+            this.querySelectorAll('.wns-atc.is-loading').forEach((b) => b.classList.remove('is-loading'));
+            if (data.source !== 'product-form-component' || data.didError || !this.dialog.open) return;
+            const current = this.items[this.index];
+            if (current && String(data.productId) === current.dataset.productId) this.close();
+          };
+          document.addEventListener('cart:update', this.onCartUpdate);
+
+          this.setupPreviews();
+        }
+
+        disconnectedCallback() {
+          if (this.onCartUpdate) document.removeEventListener('cart:update', this.onCartUpdate);
+          if (this.io) this.io.disconnect();
+          document.documentElement.style.overflow = '';
+        }
+
+        /* Cards play a muted loop only while they are on screen */
+        setupPreviews() {
+          const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          const saveData = navigator.connection && navigator.connection.saveData;
+          if (reduce || saveData || !('IntersectionObserver' in window)) return;
+
+          this.previews = this.cards.map((card) => card.querySelector('video')).filter(Boolean);
+          this.previews.forEach((video) => {
+            video.addEventListener('playing', () => video.closest('.wns-card').classList.add('is-playing'));
+          });
+
+          this.io = new IntersectionObserver(
+            (entries) => {
+              entries.forEach((entry) => {
+                const video = entry.target;
+                if (entry.isIntersecting && !this.dialog.open) video.play().catch(() => {});
+                else video.pause();
+              });
+            },
+            { threshold: 0.5 }
+          );
+          this.previews.forEach((video) => this.io.observe(video));
+        }
+
+        resumePreviews() {
+          if (!this.io) return;
+          this.io.disconnect();
+          this.previews.forEach((video) => this.io.observe(video));
+        }
+
+        open(i) {
+          this.previews?.forEach((v) => v.pause());
+          document.documentElement.style.overflow = 'hidden';
+          this.dialog.showModal();
+          this.show(i);
+        }
+
+        close() {
+          this.dialog.close();
+        }
+
+        onClosed() {
+          this.items.forEach((item) => {
+            item.querySelector('video')?.pause();
+            item.classList.remove('is-paused');
+          });
+          document.documentElement.style.overflow = '';
+          this.resumePreviews();
+        }
+
+        go(delta) {
+          this.show((this.index + delta + this.items.length) % this.items.length);
+        }
+
+        show(i) {
+          this.index = i;
+          this.items.forEach((item, n) => {
+            item.hidden = n !== i;
+            item.classList.remove('is-paused');
+            if (n !== i) item.querySelector('video')?.pause();
+          });
+
+          const video = this.items[i].querySelector('video');
+          if (!video) return;
+          video.currentTime = 0;
+          video.muted = this.muted;
+          this.syncSound();
+          video.play().catch(() => {
+            /* Browser refused sound: fall back to muted playback */
+            this.setMuted(true);
+            video.play().catch(() => {});
+          });
+        }
+
+        setMuted(value) {
+          this.muted = value;
+          const video = this.items[this.index]?.querySelector('video');
+          if (video) video.muted = value;
+          this.syncSound();
+        }
+
+        syncSound() {
+          this.querySelectorAll('[data-wns-sound]').forEach((btn) => btn.setAttribute('aria-pressed', String(!this.muted)));
+        }
+      }
+    );
+  }
+</script>
+
+{% schema %}
+{
+  "name": "Watch and shop",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "WATCH & SHOP" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "SEE IT IN ACTION" },
+    { "type": "textarea", "id": "description", "label": "Description", "default": "Tap a video to watch, then shop the fragrance you see." },
+    { "type": "range", "id": "columns", "label": "Videos per row (desktop)", "min": 3, "max": 5, "step": 1, "default": 4 },
+    { "type": "header", "content": "Labels" },
+    { "type": "text", "id": "add_label", "label": "Add to cart button", "default": "Add to cart" },
+    { "type": "text", "id": "adding_label", "label": "Adding text", "default": "Adding…" },
+    { "type": "text", "id": "sold_out_label", "label": "Sold out button", "default": "Sold out" },
+    { "type": "text", "id": "details_label", "label": "Product link", "default": "View full details" },
+    { "type": "text", "id": "watch_label", "label": "Card accessibility label", "default": "Watch video" },
+    { "type": "text", "id": "close_label", "label": "Close button label", "default": "Close" },
+    { "type": "text", "id": "sound_label", "label": "Sound button label", "default": "Toggle sound" },
+    { "type": "text", "id": "prev_label", "label": "Previous button label", "default": "Previous video" },
+    { "type": "text", "id": "next_label", "label": "Next button label", "default": "Next video" }
+  ],
+  "blocks": [
+    {
+      "type": "video",
+      "name": "Video",
+      "settings": [
+        {
+          "type": "video",
+          "id": "video",
+          "label": "Video",
+          "info": "Upload a vertical (9:16) MP4. Keep it under 30 seconds so it loads fast."
+        },
+        { "type": "image_picker", "id": "poster", "label": "Cover image (optional)", "info": "Shown before the video loads. If empty, the video's first frame is used." },
+        { "type": "product", "id": "product", "label": "Product to shop" },
+        { "type": "text", "id": "caption", "label": "Caption (optional)" }
+      ]
+    }
+  ],
+  "max_blocks": 10,
+  "presets": [
+    {
+      "name": "Watch and shop",
+      "blocks": [{ "type": "video" }, { "type": "video" }, { "type": "video" }, { "type": "video" }]
+    }
+  ]
+}
+{% endschema %}

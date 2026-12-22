@@ -1,77 +1,195 @@
+{%- comment -%}localized-template-text: Arabic fallback for settings that still hold their English value{%- endcomment -%}
+{%- liquid
+  assign ar_site = false
+  if request.locale.iso_code contains 'ar'
+    assign ar_site = true
+  endif
+  assign loc_gift_label = block.settings.gift_label
+  assign cmp_gift_label = loc_gift_label | strip_html | strip | slice: 0, 20
+  if ar_site and cmp_gift_label == 'Send as a gift'
+    assign loc_gift_label = 'custom.defaults.tpl_gift_options_gift_label' | t
+  endif
+  assign loc_gift_note = block.settings.gift_note
+  assign cmp_gift_note = loc_gift_note | strip_html | strip | slice: 0, 20
+  if ar_site and cmp_gift_note == 'Add a personal note '
+    assign loc_gift_note = 'custom.defaults.tpl_gift_options_gift_note' | t
+  endif
+  assign loc_gift_to_placeholder = block.settings.gift_to_placeholder
+  assign cmp_gift_to_placeholder = loc_gift_to_placeholder | strip_html | strip | slice: 0, 20
+  if ar_site and cmp_gift_to_placeholder == 'To'
+    assign loc_gift_to_placeholder = 'custom.defaults.tpl_gift_options_gift_to_placeholder' | t
+  endif
+  assign loc_gift_from_placeholder = block.settings.gift_from_placeholder
+  assign cmp_gift_from_placeholder = loc_gift_from_placeholder | strip_html | strip | slice: 0, 20
+  if ar_site and cmp_gift_from_placeholder == 'From'
+    assign loc_gift_from_placeholder = 'custom.defaults.tpl_gift_options_gift_from_placeholder' | t
+  endif
+  assign loc_gift_message_placeholder = block.settings.gift_message_placeholder
+  assign cmp_gift_message_placeholder = loc_gift_message_placeholder | strip_html | strip | slice: 0, 20
+  if ar_site and cmp_gift_message_placeholder == 'Your message'
+    assign loc_gift_message_placeholder = 'custom.defaults.tpl_gift_options_gift_message_placeholder' | t
+  endif
+  assign loc_gift_suggestions_label = block.settings.gift_suggestions_label
+  assign cmp_gift_suggestions_label = loc_gift_suggestions_label | strip_html | strip | slice: 0, 20
+  if ar_site and cmp_gift_suggestions_label == 'Message ideas'
+    assign loc_gift_suggestions_label = 'custom.defaults.tpl_gift_options_gift_suggestions_label' | t
+  endif
+  assign loc_gift_suggestions = block.settings.gift_suggestions
+  assign cmp_gift_suggestions = loc_gift_suggestions | strip_html | strip | slice: 0, 20
+  if ar_site and cmp_gift_suggestions == 'Happy Birthday,Thank'
+    assign loc_gift_suggestions = 'custom.defaults.tpl_gift_options_gift_suggestions' | t
+  endif
+  assign loc_instructions_label = block.settings.instructions_label
+  assign cmp_instructions_label = loc_instructions_label | strip_html | strip | slice: 0, 20
+  if ar_site and cmp_instructions_label == 'Special instructions'
+    assign loc_instructions_label = 'custom.defaults.tpl_gift_options_instructions_label' | t
+  endif
+  assign loc_instructions_note = block.settings.instructions_note
+  assign cmp_instructions_note = loc_instructions_note | strip_html | strip | slice: 0, 20
+  if ar_site and cmp_instructions_note == 'Packaging or deliver'
+    assign loc_instructions_note = 'custom.defaults.tpl_gift_options_instructions_note' | t
+  endif
+  assign loc_instructions_placeholder = block.settings.instructions_placeholder
+  assign cmp_instructions_placeholder = loc_instructions_placeholder | strip_html | strip | slice: 0, 20
+  if ar_site and cmp_instructions_placeholder == 'e.g. pack the sprays'
+    assign loc_instructions_placeholder = 'custom.defaults.tpl_gift_options_instructions_placeholder' | t
+  endif
+-%}
 {%- liquid
   assign product_form_id = 'BuyButtons-ProductForm-' | append: section.id
   assign show_block = true
   if product.gift_card or product.tags contains 'no-gift-options'
     assign show_block = false
   endif
+  assign gift_suggestions = loc_gift_suggestions | split: ','
 -%}
 
 {%- if show_block -%}
   <div class="gift-options" id="gift-options-{{ block.id }}" data-gift-options {{ block.shopify_attributes }}>
     {%- if block.settings.show_gift -%}
-      <div class="gift-options__card" data-gift-card>
-        <label class="gift-options__header">
-          <input type="checkbox" class="visually-hidden" data-gift-toggle>
-          <span class="gift-options__checkbox"></span>
-          <span class="gift-options__label">{{ block.settings.gift_label | escape }}</span>
-          {%- if block.settings.gift_note != blank -%}
-            <span class="gift-options__note">{{ block.settings.gift_note | escape }}</span>
-          {%- endif -%}
-        </label>
+      <div class="gift-options__option" data-opt="gift" data-empty-summary="{{ loc_gift_note | escape }}">
+        <button type="button" class="gift-options__row" data-opt-trigger aria-haspopup="dialog">
+          <span class="gift-options__marker" aria-hidden="true"></span>
+          <span class="gift-options__text">
+            <span class="gift-options__label">{{ loc_gift_label | escape }}</span>
+            <span class="gift-options__summary" data-opt-summary>{{ loc_gift_note | escape }}</span>
+          </span>
+          <span class="gift-options__action" data-opt-action>{{ 'custom.gift_options.add' | t }}</span>
+        </button>
 
-        <div class="gift-options__content">
-          <div class="gift-options__field">
-            <input
-              type="text"
-              class="gift-options__input"
-              name="properties[Gift recipient]"
-              form="{{ product_form_id }}"
-              maxlength="80"
-              placeholder="{{ block.settings.gift_to_placeholder | escape }}"
-              aria-label="{{ block.settings.gift_to_placeholder | escape }}"
-              data-gift-field
-              disabled
-            >
+        {%- comment -%} Submitted values. Disabled until the dialog is saved, so nothing is sent otherwise. {%- endcomment -%}
+        <input type="hidden" name="properties[Gift recipient]" form="{{ product_form_id }}" data-opt-value="to" disabled>
+        <input type="hidden" name="properties[Gift from]" form="{{ product_form_id }}" data-opt-value="from" disabled>
+        <input type="hidden" name="properties[Gift message]" form="{{ product_form_id }}" data-opt-value="message" disabled>
+        <input type="hidden" name="properties[Gift]" value="Yes" form="{{ product_form_id }}" data-opt-flag disabled>
+
+        <dialog class="gift-dialog" data-opt-dialog aria-labelledby="gift-dialog-title-{{ block.id }}">
+          <div class="gift-dialog__panel">
+            <div class="gift-dialog__header">
+              <h2 class="gift-dialog__title" id="gift-dialog-title-{{ block.id }}">{{ loc_gift_label | escape }}</h2>
+              <button type="button" class="gift-dialog__close" data-opt-close aria-label="{{ 'custom.gift_options.close' | t | escape }}">
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M1 1l12 12M13 1L1 13"/></svg>
+              </button>
+            </div>
+            {%- if loc_gift_note != blank -%}
+              <p class="gift-dialog__intro">{{ loc_gift_note | escape }}</p>
+            {%- endif -%}
+
+            <div class="gift-dialog__body">
+              <div class="gift-dialog__pair">
+                <label class="gift-dialog__field">
+                  <span class="gift-dialog__field-label">{{ loc_gift_to_placeholder | escape }}</span>
+                  <input type="text" class="gift-dialog__input" maxlength="80" autocomplete="off" data-opt-draft="to">
+                </label>
+                <label class="gift-dialog__field">
+                  <span class="gift-dialog__field-label">{{ loc_gift_from_placeholder | escape }}</span>
+                  <input type="text" class="gift-dialog__input" maxlength="80" autocomplete="off" data-opt-draft="from">
+                </label>
+              </div>
+
+              <div class="gift-dialog__field">
+                <label class="gift-dialog__field-label" for="gift-message-{{ block.id }}">
+                  <span>{{ loc_gift_message_placeholder | escape }}</span>
+                  <span class="gift-dialog__count" data-count-for="message">0 / {{ block.settings.gift_message_max }}</span>
+                </label>
+                <textarea
+                  id="gift-message-{{ block.id }}"
+                  class="gift-dialog__input gift-dialog__input--area"
+                  rows="4"
+                  maxlength="{{ block.settings.gift_message_max }}"
+                  data-opt-draft="message"
+                  data-gift-message
+                ></textarea>
+                {%- if gift_suggestions.size > 0 and loc_gift_suggestions != blank -%}
+                  <div class="gift-dialog__chips" role="group" aria-label="{{ loc_gift_suggestions_label | escape }}">
+                    {%- for suggestion in gift_suggestions -%}
+                      {%- assign chip = suggestion | strip -%}
+                      {%- if chip != blank -%}
+                        <button type="button" class="gift-dialog__chip" data-gift-chip data-text="{{ chip | escape }}">{{ chip }}</button>
+                      {%- endif -%}
+                    {%- endfor -%}
+                  </div>
+                {%- endif -%}
+              </div>
+            </div>
+
+            <div class="gift-dialog__footer">
+              <button type="button" class="gift-dialog__remove" data-opt-remove hidden>{{ 'custom.gift_options.remove' | t }}</button>
+              <button type="button" class="gift-dialog__save" data-opt-save>{{ 'custom.gift_options.save' | t }}</button>
+            </div>
           </div>
-          <div class="gift-options__field">
-            <textarea
-              class="gift-options__input"
-              name="properties[Gift message]"
-              form="{{ product_form_id }}"
-              rows="3"
-              maxlength="{{ block.settings.gift_message_max }}"
-              placeholder="{{ block.settings.gift_message_placeholder | escape }}"
-              aria-label="{{ block.settings.gift_message_placeholder | escape }}"
-              data-gift-field
-              data-counter="gift"
-              disabled
-            ></textarea>
-            <span class="gift-options__count" data-count-for="gift">0 / {{ block.settings.gift_message_max }}</span>
-          </div>
-          {%- comment -%} Marker property so staff can spot gift lines at a glance {%- endcomment -%}
-          <input type="hidden" name="properties[Gift]" value="Yes" form="{{ product_form_id }}" data-gift-field disabled>
-        </div>
+        </dialog>
       </div>
     {%- endif -%}
 
     {%- if block.settings.show_instructions -%}
-      <div class="gift-options__instructions">
-        <label class="gift-options__instructions-label" for="gift-instructions-{{ block.id }}">
-          {{ block.settings.instructions_label | escape }}
-        </label>
-        <div class="gift-options__field">
-          <textarea
-            id="gift-instructions-{{ block.id }}"
-            class="gift-options__input"
-            name="properties[Instructions]"
-            form="{{ product_form_id }}"
-            rows="3"
-            maxlength="{{ block.settings.instructions_max }}"
-            placeholder="{{ block.settings.instructions_placeholder | escape }}"
-            data-counter="instructions"
-          ></textarea>
-          <span class="gift-options__count" data-count-for="instructions">0 / {{ block.settings.instructions_max }}</span>
-        </div>
+      <div class="gift-options__option" data-opt="instructions" data-empty-summary="{{ loc_instructions_note | escape }}">
+        <button type="button" class="gift-options__row" data-opt-trigger aria-haspopup="dialog">
+          <span class="gift-options__marker" aria-hidden="true"></span>
+          <span class="gift-options__text">
+            <span class="gift-options__label">{{ loc_instructions_label | escape }}</span>
+            <span class="gift-options__summary" data-opt-summary>{{ loc_instructions_note | escape }}</span>
+          </span>
+          <span class="gift-options__action" data-opt-action>{{ 'custom.gift_options.add' | t }}</span>
+        </button>
+
+        <input type="hidden" name="properties[Instructions]" form="{{ product_form_id }}" data-opt-value="text" disabled>
+
+        <dialog class="gift-dialog" data-opt-dialog aria-labelledby="instructions-dialog-title-{{ block.id }}">
+          <div class="gift-dialog__panel">
+            <div class="gift-dialog__header">
+              <h2 class="gift-dialog__title" id="instructions-dialog-title-{{ block.id }}">{{ loc_instructions_label | escape }}</h2>
+              <button type="button" class="gift-dialog__close" data-opt-close aria-label="{{ 'custom.gift_options.close' | t | escape }}">
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M1 1l12 12M13 1L1 13"/></svg>
+              </button>
+            </div>
+            {%- if loc_instructions_note != blank -%}
+              <p class="gift-dialog__intro">{{ loc_instructions_note | escape }}</p>
+            {%- endif -%}
+
+            <div class="gift-dialog__body">
+              <div class="gift-dialog__field">
+                <label class="gift-dialog__field-label" for="gift-instructions-{{ block.id }}">
+                  <span>{{ loc_instructions_label | escape }}</span>
+                  <span class="gift-dialog__count" data-count-for="text">0 / {{ block.settings.instructions_max }}</span>
+                </label>
+                <textarea
+                  id="gift-instructions-{{ block.id }}"
+                  class="gift-dialog__input gift-dialog__input--area"
+                  rows="4"
+                  maxlength="{{ block.settings.instructions_max }}"
+                  placeholder="{{ loc_instructions_placeholder | escape }}"
+                  data-opt-draft="text"
+                ></textarea>
+              </div>
+            </div>
+
+            <div class="gift-dialog__footer">
+              <button type="button" class="gift-dialog__remove" data-opt-remove hidden>{{ 'custom.gift_options.remove' | t }}</button>
+              <button type="button" class="gift-dialog__save" data-opt-save>{{ 'custom.gift_options.save' | t }}</button>
+            </div>
+          </div>
+        </dialog>
       </div>
     {%- endif -%}
   </div>
@@ -81,44 +199,117 @@
       const root = document.getElementById('gift-options-{{ block.id }}');
       if (!root) return;
 
-      const card = root.querySelector('[data-gift-card]');
-      const toggle = root.querySelector('[data-gift-toggle]');
-
-      if (card && toggle) {
-        /* Disabled fields are left out of the form, so nothing is sent unless the gift box is ticked. */
-        toggle.addEventListener('change', () => {
-          card.classList.toggle('is-active', toggle.checked);
-          card.querySelectorAll('[data-gift-field]').forEach((el) => (el.disabled = !toggle.checked));
-          if (toggle.checked) card.querySelector('input[type="text"]')?.focus();
-        });
-      }
-
-      const updateCount = (el) => {
-        const out = root.querySelector('[data-count-for="' + el.dataset.counter + '"]');
-        if (out) out.textContent = el.value.length + ' / ' + el.maxLength;
+      const T = {
+        add: {{ 'custom.gift_options.add' | t | json }},
+        edit: {{ 'custom.gift_options.edit' | t | json }},
+        for: {{ 'custom.gift_options.for' | t | json }},
+        from: {{ 'custom.gift_options.from' | t | json }},
       };
 
-      root.querySelectorAll('[data-counter]').forEach((el) => {
-        el.addEventListener('input', () => updateCount(el));
+      const value = (opt, key) => opt.querySelector('[data-opt-value="' + key + '"]')?.value.trim() || '';
+
+      const summaryFor = (opt) => {
+        if (opt.dataset.opt === 'gift') {
+          const parts = [];
+          if (value(opt, 'to')) parts.push(T.for + ' ' + value(opt, 'to'));
+          if (value(opt, 'from')) parts.push(T.from + ' ' + value(opt, 'from'));
+          return parts.join(' · ') || value(opt, 'message');
+        }
+        return value(opt, 'text');
+      };
+
+      const updateCount = (field) => {
+        const out = field.closest('[data-opt]').querySelector('[data-count-for="' + field.dataset.optDraft + '"]');
+        if (out) out.textContent = field.value.length + ' / ' + field.maxLength;
+      };
+
+      const syncChips = (opt) => {
+        const message = opt.querySelector('[data-gift-message]');
+        opt.querySelectorAll('[data-gift-chip]').forEach((c) => c.classList.toggle('is-active', !!message && c.dataset.text === message.value));
+      };
+
+      /* Hidden inputs only reach the cart while the option is filled. */
+      const setFilled = (opt, filled) => {
+        opt.classList.toggle('is-filled', filled);
+        opt.querySelectorAll('[data-opt-value], [data-opt-flag]').forEach((el) => (el.disabled = !filled));
+        opt.querySelector('[data-opt-summary]').textContent = (filled && summaryFor(opt)) || opt.dataset.emptySummary;
+        opt.querySelector('[data-opt-action]').textContent = filled ? T.edit : T.add;
+        opt.querySelector('[data-opt-remove]').hidden = !filled;
+      };
+
+      const closeDialog = (dialog) => {
+        dialog.close();
+        document.documentElement.style.removeProperty('overflow');
+      };
+
+      root.querySelectorAll('[data-opt]').forEach((opt) => {
+        const dialog = opt.querySelector('[data-opt-dialog]');
+        const trigger = opt.querySelector('[data-opt-trigger]');
+        const drafts = opt.querySelectorAll('[data-opt-draft]');
+
+        /* Drafts start from the saved values each time, so closing without saving discards edits. */
+        trigger.addEventListener('click', () => {
+          drafts.forEach((d) => {
+            d.value = opt.querySelector('[data-opt-value="' + d.dataset.optDraft + '"]').value;
+            updateCount(d);
+          });
+          syncChips(opt);
+          dialog.showModal();
+          document.documentElement.style.overflow = 'hidden';
+          drafts[0]?.focus();
+        });
+
+        opt.querySelector('[data-opt-save]').addEventListener('click', () => {
+          drafts.forEach((d) => (opt.querySelector('[data-opt-value="' + d.dataset.optDraft + '"]').value = d.value.trim()));
+          /* Choosing "gift" counts even with blank fields; instructions only count with text. */
+          setFilled(opt, opt.dataset.opt === 'gift' || summaryFor(opt) !== '');
+          closeDialog(dialog);
+          trigger.focus();
+        });
+
+        opt.querySelector('[data-opt-remove]').addEventListener('click', () => {
+          opt.querySelectorAll('[data-opt-value]').forEach((el) => (el.value = ''));
+          setFilled(opt, false);
+          closeDialog(dialog);
+          trigger.focus();
+        });
+
+        opt.querySelector('[data-opt-close]').addEventListener('click', () => closeDialog(dialog));
+        dialog.addEventListener('close', () => document.documentElement.style.removeProperty('overflow'));
+        /* Clicking the backdrop (the dialog element itself, outside the panel) closes it. */
+        dialog.addEventListener('click', (e) => {
+          if (e.target === dialog) closeDialog(dialog);
+        });
+
+        drafts.forEach((d) =>
+          d.addEventListener('input', () => {
+            updateCount(d);
+            syncChips(opt);
+          })
+        );
+
+        /* Quick message ideas fill the gift message; tapping the active one again clears it. */
+        opt.querySelectorAll('[data-gift-chip]').forEach((chip) => {
+          chip.addEventListener('click', () => {
+            const message = opt.querySelector('[data-gift-message]');
+            if (!message) return;
+            message.value = chip.classList.contains('is-active') ? '' : chip.dataset.text.slice(0, message.maxLength);
+            updateCount(message);
+            syncChips(opt);
+            message.focus();
+          });
+        });
       });
 
-      const reset = () => {
-        root.querySelectorAll('input[type="text"], textarea').forEach((el) => {
-          el.value = '';
-          if (el.dataset.counter) updateCount(el);
-        });
-        if (toggle && toggle.checked) {
-          toggle.checked = false;
-          toggle.dispatchEvent(new Event('change'));
-        }
-      };
-
-      /* Clear once this product has been added to the cart (errors keep the text so it isn't lost). */
+      /* Clear once this product has been added to the cart (errors keep the values so they aren't lost). */
       document.addEventListener('cart:update', (e) => {
         const data = e.detail && e.detail.data;
         if (!data || data.source !== 'product-form-component' || data.didError) return;
         if (data.productId && String(data.productId) !== '{{ product.id }}') return;
-        reset();
+        root.querySelectorAll('[data-opt]').forEach((opt) => {
+          opt.querySelectorAll('[data-opt-value]').forEach((el) => (el.value = ''));
+          setFilled(opt, false);
+        });
       });
     })();
   </script>
@@ -126,43 +317,55 @@
 
 {% stylesheet %}
   .gift-options {
-    margin-block: 1rem;
+    margin-block: 0 1.25rem;
     display: flex;
     flex-direction: column;
-    gap: 1rem;
+    gap: 0.75rem;
   }
 
-  .gift-options__card {
-    padding: 0.8rem 1rem;
-    border: 1px solid rgba(0, 0, 0, 0.06);
-    background: #fafafa;
-    transition: background 0.4s ease, border-color 0.4s ease;
-  }
-
-  .gift-options__card.is-active {
+  /* Selection field: reads like a form input, opens a dialog. Matches the engraving row above. */
+  .gift-options .gift-options__row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 60px;
+    margin: 0;
+    padding: 0.875rem 1rem;
+    border: 1px solid rgba(0, 0, 0, 0.14);
+    border-radius: 0;
     background: #fff;
+    box-shadow: none;
+    color: #000;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+    transition: border-color 0.3s ease;
+  }
+
+  .gift-options .gift-options__row:hover,
+  .gift-options__option.is-filled .gift-options__row {
     border-color: #000;
   }
 
-  .gift-options__header {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    cursor: pointer;
-    user-select: none;
+  .gift-options .gift-options__row:focus-visible {
+    outline: 1px solid #000;
+    outline-offset: 3px;
   }
 
-  .gift-options__checkbox {
-    width: 16px;
-    height: 16px;
-    border: 1px solid #000;
+  .gift-options__marker {
     display: flex;
     align-items: center;
     justify-content: center;
+    width: 16px;
+    height: 16px;
     flex-shrink: 0;
+    box-sizing: border-box;
+    border: 1px solid #000;
   }
 
-  .gift-options__checkbox::after {
+  .gift-options__marker::after {
     content: '';
     width: 8px;
     height: 8px;
@@ -171,86 +374,312 @@
     transition: opacity 0.3s ease;
   }
 
-  .gift-options__header input:checked + .gift-options__checkbox::after {
+  .gift-options__option.is-filled .gift-options__marker::after {
     opacity: 1;
   }
 
-  .gift-options__header input:focus-visible + .gift-options__checkbox {
-    outline: 2px solid #000;
-    outline-offset: 2px;
+  .gift-options__text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
   }
 
-  .gift-options__label,
-  .gift-options__instructions-label {
+  .gift-options__label {
     font-family: var(--font-galderglynn);
     font-size: 12px;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
     font-weight: 400;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
   }
 
-  .gift-options__note {
-    font-size: 11px;
-    font-weight: 300;
-    opacity: 0.5;
-    margin-inline-start: auto;
-  }
-
-  .gift-options__content {
-    display: grid;
-    gap: 0.6rem;
-    max-height: 0;
+  .gift-options__summary {
     overflow: hidden;
-    opacity: 0;
-    transition: max-height 0.5s cubic-bezier(0.165, 0.84, 0.44, 1), opacity 0.4s ease, margin-top 0.4s ease;
+    font-size: 12px;
+    font-weight: 300;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    opacity: 0.55;
   }
 
-  .gift-options__card.is-active .gift-options__content {
-    max-height: 320px;
-    opacity: 1;
-    margin-top: 1rem;
+  .gift-options__option.is-filled .gift-options__summary {
+    opacity: 0.8;
   }
 
-  .gift-options__instructions-label {
-    display: block;
-    margin-bottom: 0.5rem;
+  .gift-options__action {
+    flex-shrink: 0;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1px;
   }
 
-  .gift-options__field {
-    position: relative;
-  }
-
-  .gift-options__input {
-    width: 100%;
-    padding: 12px;
-    border: 1px solid rgba(0, 0, 0, 0.1);
+  /* Dialog: centred card on desktop, bottom sheet on mobile */
+  .gift-dialog {
+    width: min(460px, calc(100% - 32px));
+    max-width: none;
+    max-height: calc(100dvh - 48px);
+    box-sizing: border-box;
+    margin: auto;
+    padding: 0;
+    overflow: auto;
+    border: 0;
     border-radius: 0;
     background: #fff;
     color: #000;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.2);
+  }
+
+  .gift-dialog::backdrop {
+    background: rgba(10, 10, 10, 0.45);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+  }
+
+  .gift-dialog[open] {
+    animation: gift-dialog-in 0.35s cubic-bezier(0.165, 0.84, 0.44, 1);
+  }
+
+  .gift-dialog[open]::backdrop {
+    animation: gift-dialog-fade 0.35s ease;
+  }
+
+  @keyframes gift-dialog-in {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  @keyframes gift-dialog-sheet-in {
+    from { transform: translateY(100%); }
+    to { transform: none; }
+  }
+
+  @keyframes gift-dialog-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  .gift-dialog__panel {
+    padding: 1.75rem 1.5rem 1.5rem;
+  }
+
+  .gift-dialog__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .gift-dialog .gift-dialog__title {
+    margin: 0;
+    font-family: var(--font-galderglynn);
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 1.2;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .gift-dialog .gift-dialog__close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    margin-inline-end: -10px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #000;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+  }
+
+  .gift-dialog .gift-dialog__close:hover {
+    opacity: 0.5;
+  }
+
+  .gift-dialog__intro {
+    margin: 0.4rem 0 0;
+    font-size: 13px;
+    line-height: 1.5;
+    opacity: 0.55;
+  }
+
+  .gift-dialog__body {
+    display: grid;
+    gap: 1.25rem;
+    margin-top: 1.5rem;
+  }
+
+  .gift-dialog__pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+  }
+
+  .gift-dialog__field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .gift-dialog__field-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    opacity: 0.6;
+  }
+
+  .gift-dialog__count {
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.06em;
+  }
+
+  .gift-dialog .gift-dialog__input {
+    width: 100%;
+    box-sizing: border-box;
+    height: 48px;
+    margin: 0;
+    padding: 0 14px;
+    border: 1px solid rgba(0, 0, 0, 0.18);
+    border-radius: 0;
+    background: #fff;
+    box-shadow: none;
+    outline: none;
+    color: #000;
     font-family: inherit;
     font-size: 16px;
-    outline: none;
-    resize: vertical;
+    -webkit-appearance: none;
+    appearance: none;
     transition: border-color 0.3s ease;
   }
 
-  textarea.gift-options__input {
-    min-height: 84px;
-    padding-bottom: 28px;
+  .gift-dialog .gift-dialog__input:hover {
+    border-color: rgba(0, 0, 0, 0.4);
   }
 
-  .gift-options__input:focus {
+  .gift-dialog .gift-dialog__input:focus {
     border-color: #000;
   }
 
-  .gift-options__count {
-    position: absolute;
-    inset-inline-end: 10px;
-    bottom: 8px;
+  .gift-dialog .gift-dialog__input--area {
+    height: auto;
+    min-height: 116px;
+    padding: 12px 14px;
+    line-height: 1.5;
+    resize: none;
+  }
+
+  .gift-dialog .gift-dialog__input::placeholder {
+    color: rgba(0, 0, 0, 0.35);
+    font-size: 14px;
+  }
+
+  .gift-dialog__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 4px;
+  }
+
+  .gift-dialog .gift-dialog__chip {
+    padding: 7px 11px;
+    border: 1px solid rgba(0, 0, 0, 0.15);
+    border-radius: 0;
+    background: transparent;
+    color: #000;
+    font-family: inherit;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+  }
+
+  .gift-dialog .gift-dialog__chip:hover {
+    border-color: #000;
+  }
+
+  .gift-dialog .gift-dialog__chip.is-active {
+    background: #000;
+    border-color: #000;
+    color: #fff;
+  }
+
+  .gift-dialog__footer {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    margin-top: 1.75rem;
+  }
+
+  .gift-dialog .gift-dialog__save {
+    flex: 1;
+    height: 50px;
+    padding: 0 1.5rem;
+    border: 1px solid #000;
+    border-radius: 0;
+    background: #000;
+    color: #fff;
+    font-family: var(--font-galderglynn);
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.25s ease;
+  }
+
+  .gift-dialog .gift-dialog__save:hover {
+    background: #262626;
+  }
+
+  .gift-dialog .gift-dialog__remove {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #000;
+    font-family: inherit;
     font-size: 11px;
-    opacity: 0.5;
-    font-variant-numeric: tabular-nums;
-    pointer-events: none;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+
+  .gift-dialog .gift-dialog__remove[hidden] {
+    display: none;
+  }
+
+  @media screen and (max-width: 749px) {
+    .gift-dialog {
+      width: 100%;
+      max-height: 90dvh;
+      margin: auto 0 0;
+    }
+
+    .gift-dialog[open] {
+      animation-name: gift-dialog-sheet-in;
+    }
+
+    .gift-dialog__panel {
+      padding: 1.5rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom));
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gift-dialog[open],
+    .gift-dialog[open]::backdrop {
+      animation: none;
+    }
   }
 {% endstylesheet %}
 
@@ -260,14 +689,18 @@
   "settings": [
     { "type": "header", "content": "Send as a gift" },
     { "type": "checkbox", "id": "show_gift", "label": "Show \"send as a gift\" option", "default": true },
-    { "type": "text", "id": "gift_label", "label": "Checkbox label", "default": "Send as a gift" },
-    { "type": "text", "id": "gift_note", "label": "Side note", "info": "Optional small text on the right, e.g. \"Free gift wrap\"." },
-    { "type": "text", "id": "gift_to_placeholder", "label": "Recipient placeholder", "default": "Recipient's name" },
-    { "type": "text", "id": "gift_message_placeholder", "label": "Message placeholder", "default": "Write a gift message (optional)" },
+    { "type": "text", "id": "gift_label", "label": "Title", "default": "Send as a gift" },
+    { "type": "text", "id": "gift_note", "label": "Subtitle", "default": "Add a personal note for the recipient" },
+    { "type": "text", "id": "gift_to_placeholder", "label": "Recipient label", "default": "To" },
+    { "type": "text", "id": "gift_from_placeholder", "label": "Sender label", "default": "From" },
+    { "type": "text", "id": "gift_message_placeholder", "label": "Message label", "default": "Your message" },
+    { "type": "text", "id": "gift_suggestions_label", "label": "Message ideas label", "default": "Message ideas" },
+    { "type": "text", "id": "gift_suggestions", "label": "Message ideas", "default": "Happy Birthday,Thank you,Congratulations,With love", "info": "Comma-separated quick messages customers can tap. Leave empty to hide." },
     { "type": "range", "id": "gift_message_max", "label": "Gift message max length", "min": 50, "max": 500, "step": 10, "default": 250 },
     { "type": "header", "content": "Special instructions" },
-    { "type": "checkbox", "id": "show_instructions", "label": "Show instructions text box", "default": true },
+    { "type": "checkbox", "id": "show_instructions", "label": "Show instructions option", "default": true },
     { "type": "text", "id": "instructions_label", "label": "Label", "default": "Special instructions" },
+    { "type": "text", "id": "instructions_note", "label": "Subtitle", "default": "Packaging or delivery requests" },
     { "type": "text", "id": "instructions_placeholder", "label": "Placeholder", "default": "e.g. pack the sprays in two separate bags" },
     { "type": "range", "id": "instructions_max", "label": "Instructions max length", "min": 50, "max": 500, "step": 10, "default": 250 }
   ],

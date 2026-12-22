@@ -141,11 +141,11 @@
       <!-- Slide 1: Locally Made -->
       <div class="trust-carousel__slide">
         <div class="trust-carousel__icon-wrapper">
-          <img src="https://cdn.shopify.com/s/files/1/0774/2894/9215/files/emirates.png?v=1777537116" alt="UAE Icon" width="60" height="60" loading="lazy">
+          <img src="https://cdn.shopify.com/s/files/1/0774/2894/9215/files/emirates.png?v=1777537116" alt="{{ 'custom.trust.uae_icon_alt' | t }}" width="60" height="60" loading="lazy">
         </div>
         <div class="trust-carousel__content">
-          <h3 class="trust-carousel__title">Locally made</h3>
-          <p class="trust-carousel__subtitle">Proudly made in UAE</p>
+          <h3 class="trust-carousel__title">{{ 'custom.trust.locally_made' | t }}</h3>
+          <p class="trust-carousel__subtitle">{{ 'custom.trust.made_in_uae' | t }}</p>
         </div>
       </div>
       <!-- Slide 2: Bespoke Glass Engraving -->
@@ -158,27 +158,27 @@
           </svg>
         </div>
         <div class="trust-carousel__content">
-          <h3 class="trust-carousel__title">BESPOKE GLASS ENGRAVING</h3>
-          <p class="trust-carousel__subtitle">personalize your signature bottle</p>
+          <h3 class="trust-carousel__title">{{ 'custom.trust.bespoke_engraving' | t }}</h3>
+          <p class="trust-carousel__subtitle">{{ 'custom.trust.personalize' | t }}</p>
         </div>
       </div>
       <!-- Slide 3: International Delivery -->
       <div class="trust-carousel__slide">
         <div class="trust-carousel__icon-wrapper">
-          <img src="https://cdn.shopify.com/s/files/1/0774/2894/9215/files/globe.png?v=1777537116" alt="Globe Icon" width="60" height="60" loading="lazy">
+          <img src="https://cdn.shopify.com/s/files/1/0774/2894/9215/files/globe.png?v=1777537116" alt="{{ 'custom.trust.globe_icon_alt' | t }}" width="60" height="60" loading="lazy">
         </div>
         <div class="trust-carousel__content">
-          <h3 class="trust-carousel__title">INTERNATIONAL DELIVERY</h3>
-          <p class="trust-carousel__subtitle">Worldwide shipping available</p>
+          <h3 class="trust-carousel__title">{{ 'custom.trust.international_delivery' | t }}</h3>
+          <p class="trust-carousel__subtitle">{{ 'custom.trust.worldwide' | t }}</p>
         </div>
       </div>
     </div>
   </div>
 
   <div class="trust-carousel__dots">
-    <button class="trust-carousel__dot is-active" data-dot="0" aria-label="Slide 1"></button>
-    <button class="trust-carousel__dot" data-dot="1" aria-label="Slide 2"></button>
-    <button class="trust-carousel__dot" data-dot="2" aria-label="Slide 3"></button>
+    <button class="trust-carousel__dot is-active" data-dot="0" aria-label="{{ 'custom.trust.slide' | t: index: 1 }}"></button>
+    <button class="trust-carousel__dot" data-dot="1" aria-label="{{ 'custom.trust.slide' | t: index: 2 }}"></button>
+    <button class="trust-carousel__dot" data-dot="2" aria-label="{{ 'custom.trust.slide' | t: index: 3 }}"></button>
   </div>
 </div>
 

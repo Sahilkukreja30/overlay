@@ -182,15 +182,15 @@ class ProductFormComponent extends Component {
       if (this.refs.addToCartButtonContainer?.refs.addToCartButton?.getAttribute('disabled') === 'true') return;
     }
 
-    if (isCheckout && buyNowButton) {
-      buyNowButton.disabled = true;
-      const originalText = buyNowButton.textContent.trim();
-      buyNowButton.dataset.originalText = originalText;
-      buyNowButton.textContent = 'Processing...';
-    }
+    // Send the add to cart information to the cart
+    const form = this.querySelector('form');
+
+    if (!form) throw new Error('Product form element missing');
 
     // ── Engraving validation ─────────────────────────────────────────────
-    const engravingBlock = document.querySelector('[data-engraving-block]');
+    const engravingBlock = document.querySelector(
+      `[data-engraving-block][data-product-form-id="${CSS.escape(form.id)}"]`
+    );
     const engravingToggle = engravingBlock?.querySelector('[data-engraving-toggle]');
     const engravingInput = engravingBlock?.querySelector('[data-engraving-input]');
     const engravingError = engravingBlock?.querySelector('[data-engraving-error]');
@@ -216,10 +216,12 @@ class ProductFormComponent extends Component {
     const engravingStyle = engravingBlock?.querySelector('[data-engraving-font]:checked')?.value || 'Normal';
     // ── End engraving validation ─────────────────────────────────────────
 
-    // Send the add to cart information to the cart
-    const form = this.querySelector('form');
-
-    if (!form) throw new Error('Product form element missing');
+    if (isCheckout && buyNowButton) {
+      buyNowButton.disabled = true;
+      const originalText = buyNowButton.textContent.trim();
+      buyNowButton.dataset.originalText = originalText;
+      buyNowButton.textContent = 'Processing...';
+    }
 
     const formData = new FormData(form);
 
@@ -237,12 +239,17 @@ class ProductFormComponent extends Component {
     // ── Optimized: Bundle main product + engraving into one request ──
     let requestBody;
     if (engravingEnabled && engravingText) {
+      const feeVariantId = engravingBlock.dataset.engravingVariantId;
+      const engravingProperties = {
+        'Engraving Text': engravingText,
+        'Engraving Style': engravingStyle,
+        _engraving_variant_id: feeVariantId,
+      };
       const mainItem = {
         id: formData.get('id'),
         quantity: addedQty,
         properties: {
-          'Engraving Text': engravingText,
-          'Engraving Style': engravingStyle,
+          ...engravingProperties,
           '_engraving_id': Date.now().toString()
         }
       };
@@ -250,19 +257,16 @@ class ProductFormComponent extends Component {
       for (let [key, value] of formData.entries()) {
         if (key.startsWith('properties[')) {
           const propName = key.match(/properties\[(.*)\]/)[1];
-          if (propName !== 'Engraving Text' && propName !== '_engraving_id') {
+          if (!Object.hasOwn(mainItem.properties, propName)) {
             mainItem.properties[propName] = value;
           }
         }
       }
 
       const engravingItem = {
-        id: 48572858400991, // ENGRAVING_VARIANT_ID
+        id: feeVariantId,
         quantity: addedQty,
-        properties: { 
-          'Engraving Text': engravingText,
-          'Engraving Style': engravingStyle
-        }
+        properties: engravingProperties
       };
 
       requestBody = JSON.stringify({
@@ -302,17 +306,18 @@ class ProductFormComponent extends Component {
           if (!addToCartTextError) return;
           addToCartTextError.classList.remove('hidden');
 
+          const errorMessage = typeof response.description === 'string' ? response.description : response.message;
           // Reuse the text node if the user is spam-clicking
           const textNode = addToCartTextError.childNodes[2];
           if (textNode) {
-            textNode.textContent = response.message;
+            textNode.textContent = errorMessage;
           } else {
-            const newTextNode = document.createTextNode(response.message);
+            const newTextNode = document.createTextNode(errorMessage);
             addToCartTextError.appendChild(newTextNode);
           }
 
           // Create or get existing error live region for screen readers
-          this.#setLiveRegionText(response.message);
+          this.#setLiveRegionText(errorMessage);
 
           this.#timeout = setTimeout(() => {
             if (!addToCartTextError) return;
@@ -338,7 +343,16 @@ class ProductFormComponent extends Component {
           const id = formData.get('id');
 
           if (isCheckout) {
-            window.location.href = Theme.routes.cart_url.replace('/cart', '/checkout');
+            // Verify the whole cart after the product and its fee have been added.
+            let covered = true;
+            if (window.EngravingCart) {
+              try {
+                covered = await window.EngravingCart.ensureFeesBeforeCheckout();
+              } catch {
+                covered = false;
+              }
+            }
+            window.location.href = covered ? Theme.routes.cart_url.replace('/cart', '/checkout') : Theme.routes.cart_url;
             return;
           }
 

@@ -69,7 +69,8 @@
               <span>SHOPPING BAG</span>
               {% assign item_count = 0 %}
               {% for item in cart.items %}
-                {% if item.variant_id != 48572858400991 %}
+                {% assign engraving_id = item.properties['_engraving_variant_id'] | default: 48572858400991 | plus: 0 %}
+                {% if item.variant_id != engraving_id %}
                   {% assign item_count = item_count | plus: item.quantity %}
                 {% endif %}
               {% endfor %}

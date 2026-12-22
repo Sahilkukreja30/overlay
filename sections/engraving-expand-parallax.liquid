@@ -1,3 +1,25 @@
+{%- comment -%}localized-defaults: on the Arabic storefront, settings still holding their untranslated English default fall back to the theme's Arabic text{%- endcomment -%}
+{%- liquid
+  assign ar_site = false
+  if request.locale.iso_code contains 'ar'
+    assign ar_site = true
+  endif
+  assign loc_heading = section.settings.heading
+  assign cmp_heading = loc_heading | strip_html | strip | slice: 0, 20
+  if ar_site and cmp_heading == 'ETCHED IN TIME'
+    assign loc_heading = 'custom.defaults.engraving_expand_parallax_heading' | t
+  endif
+  assign loc_text = section.settings.text
+  assign cmp_text = loc_text | strip_html | strip | slice: 0, 20
+  if ar_site and cmp_text == 'Experience the ultim'
+    assign loc_text = 'custom.defaults.engraving_expand_parallax_text' | t
+  endif
+  assign loc_button_label = section.settings.button_label
+  assign cmp_button_label = loc_button_label | strip_html | strip | slice: 0, 20
+  if ar_site and cmp_button_label == 'Personalize Yours'
+    assign loc_button_label = 'custom.defaults.engraving_expand_parallax_button_label' | t
+  endif
+-%}
 {% comment %}
 {%- liquid
   assign section_id = 'section-' | append: section.id
@@ -176,16 +198,16 @@
 
     <div class="engraving-reveal__content-parallax" data-reveal-content>
       <div class="engraving-reveal__bg-watermark">
-        {{ section.settings.heading | default: "ETCHED IN TIME" }}
+        {{ loc_heading | default: "ETCHED IN TIME" }}
       </div>
 
       <div class="engraving-reveal__text" data-reveal-text>
-        {{ section.settings.text | default: "Experience the ultimate luxury of customization. Every bottle tells a story, and now you can etch yours forever with our bespoke engraving service." }}
+        {{ loc_text | default: "Experience the ultimate luxury of customization. Every bottle tells a story, and now you can etch yours forever with our bespoke engraving service." }}
       </div>
 
-      {%- if section.settings.button_label != blank -%}
+      {%- if loc_button_label != blank -%}
         <a href="{{ section.settings.button_link | default: '#' }}" class="engraving-reveal__button" data-reveal-button>
-          {{ section.settings.button_label | escape }}
+          {{ loc_button_label | escape }}
         </a>
       {%- endif -%}
     </div>

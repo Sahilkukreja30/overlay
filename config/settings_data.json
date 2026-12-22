@@ -317,7 +317,11 @@
           "selected_variant_hover_border_color": "#1a1a1a"
         }
       }
-    }
+    },
+    "currency_code_enabled_product_pages": false,
+    "currency_code_enabled_product_cards": false,
+    "currency_code_enabled_cart_items": false,
+    "currency_code_enabled_cart_total": false
   },
   "presets": {
     "Savor": {

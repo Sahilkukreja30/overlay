@@ -6,6 +6,9 @@
 
   const POPUP_ID = 'PromoPopup';
 
+  // Strings come from the theme locale (window.OverlayI18n, see layout/theme.liquid); English is the fallback.
+  const t = (key, fallback) => (window.OverlayI18n && window.OverlayI18n.promo && window.OverlayI18n.promo[key]) || fallback;
+
 
   class PromoPopup {
     constructor() {
@@ -82,10 +85,9 @@
         const response = await fetch('/cart.js?t=' + Date.now());
         const cart = await response.json();
         
-        const ENGRAVING_VARIANT_ID = 48572858400991;
         let count = 0;
         cart.items.forEach(item => {
-          if (item.variant_id !== ENGRAVING_VARIANT_ID) {
+          if (!window.EngravingCart.isFee(item)) {
             count += item.quantity;
           }
         });
@@ -118,17 +120,17 @@
         let cardText = '';
         
         if (count === 0) {
-          text = 'Add 3 more products to unlock an exclusive deal';
-          cardText = 'Add 3 more to unlock';
+          text = t('add_3_more', 'Add 3 more products to unlock an exclusive deal');
+          cardText = t('card_add_3', 'Add 3 more to unlock');
         } else if (count === 1) {
-          text = 'Add 2 more products to unlock an exclusive deal';
-          cardText = 'Add 2 more to unlock';
+          text = t('add_2_more', 'Add 2 more products to unlock an exclusive deal');
+          cardText = t('card_add_2', 'Add 2 more to unlock');
         } else if (count === 2) {
-          text = 'Add only 1 more product to unlock an exclusive deal!';
-          cardText = 'Add 1 more to unlock';
+          text = t('add_1_more', 'Add only 1 more product to unlock an exclusive deal!');
+          cardText = t('card_add_1', 'Add 1 more to unlock');
         } else {
-          text = 'You have unlocked an exclusive special deal! Checkout now.';
-          cardText = 'Discount unlocked';
+          text = t('unlocked_text', 'You have unlocked an exclusive special deal! Checkout now.');
+          cardText = t('card_unlocked', 'Discount unlocked');
         }
 
         // Dynamically query DOM on each update to ensure references aren't stale after morphing

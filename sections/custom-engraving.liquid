@@ -62,7 +62,7 @@
         {% if section.settings.main_image != blank %}
           <img height="" width="" src="{{ section.settings.main_image | img_url: '800x' }}" alt="{{ section.settings.heading }}" loading="lazy">
         {% else %}
-          <img height="" width="" src="https://cdn.shopify.com/s/files/1/0774/2894/9215/files/image_10.png?v=1777367312" alt="Custom Engraving" loading="lazy">
+          <img height="" width="" src="https://cdn.shopify.com/s/files/1/0774/2894/9215/files/image_10.png?v=1777367312" alt="{{ 'custom.engraving.section_alt' | t }}" loading="lazy">
         {% endif %}
         
         {% if section.settings.image_label != blank %}

@@ -1,7 +1,7 @@
 {% liquid
   assign count = 0
-  assign engraving_id = 48572858400991
   for item in cart.items
+    assign engraving_id = item.properties['_engraving_variant_id'] | default: 48572858400991 | plus: 0
     if item.variant_id != engraving_id
       assign count = count | plus: item.quantity
     endif
@@ -12,8 +12,8 @@
   <!-- Locked Content State -->
   <div class="cart-promo-card__content locked-state">
     <div class="cart-promo-card__info">
-      <h3 class="cart-promo-card__title">BUY 3, UNLOCK DISCOUNT</h3>
-      <p class="cart-promo-card__text" data-cart-promo-text>Add 3 more to unlock.</p>
+      <h3 class="cart-promo-card__title">{{ 'custom.promo.card_title' | t }}</h3>
+      <p class="cart-promo-card__text" data-cart-promo-text>{{ 'custom.promo.card_text' | t }}</p>
     </div>
   </div>
 
@@ -29,8 +29,8 @@
       </svg>
     </div>
     <div class="cart-promo-card__info">
-      <h3 class="cart-promo-card__title success-title">DEAL UNLOCKED</h3>
-      <p class="cart-promo-card__text success-text">Your exclusive special discount is ready! Claim at checkout.</p>
+      <h3 class="cart-promo-card__title success-title">{{ 'custom.promo.deal_unlocked' | t }}</h3>
+      <p class="cart-promo-card__text success-text">{{ 'custom.promo.deal_ready' | t }}</p>
     </div>
   </div>
 </div>

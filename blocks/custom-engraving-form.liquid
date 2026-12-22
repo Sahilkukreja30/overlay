@@ -1,31 +1,33 @@
 
 {% stylesheet %}
+  /* Express checkout bypasses the engraving fee — hidden while engraving is selected */
+  .accelerated-checkout-block.engraving-hides-express { display: none !important; }
+
+  /* Selection field look, shared with the gift & instructions rows below */
   .engraving-option {
-    margin-bottom: 2rem;
-    padding: 1rem 1.2rem;
-    border: 1px solid rgba(0, 0, 0, 0.06);
-    background: #fafafa;
-    transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+    margin-bottom: 0.75rem;
+    padding: 0.875rem 1rem;
+    border: 1px solid rgba(0, 0, 0, 0.14);
+    background: #fff;
+    transition: border-color 0.3s ease;
   }
 
   @media screen and (min-width: 750px) {
     .engraving-option {
-      margin-bottom: 1rem;
-      padding: 0.6rem 0.8rem;
       margin-top: 1rem;
-      width: 50%;
     }
   }
 
+  .engraving-option:not(.is-unavailable):hover,
   .engraving-option.is-active {
-    background: #fff;
     border-color: #000;
   }
 
   .engraving-option__header {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 12px;
+    min-height: 30px;
     cursor: pointer;
     user-select: none;
   }
@@ -242,7 +244,6 @@
   }
 {% endstylesheet %}
 
-{%- assign engraving_product_setting = block.settings.engraving_product -%}
 {%- assign engraving_product = block.settings.engraving_product -%}
 {%- if engraving_product == blank or engraving_product.title == blank -%}
   {%- assign engraving_product = all_products['custom-engraving'] -%}
@@ -257,41 +258,33 @@
   {%- assign engraving_available = false -%}
 {%- endif -%}
 
-{%- comment -%} Check if selected engraving product is Draft / Unavailable {%- endcomment -%}
-{%- if engraving_product_setting != blank -%}
-  {%- if engraving_product == blank or engraving_product.title == blank -%}
-    {%- assign engraving_available = false -%}
-  {%- endif -%}
-{%- elsif engraving_product == blank -%}
+{%- assign engraving_variant = engraving_product.selected_or_first_available_variant -%}
+{%- unless engraving_variant.available -%}
   {%- assign engraving_available = false -%}
-{%- endif -%}
-
-{%- assign engraving_variant_id = engraving_product.selected_or_first_available_variant.id | default: "48572858400991" -%}
-{%- assign engraving_price_display = "+ 25.00 AED" -%}
-{%- if engraving_product != blank and engraving_product.price > 0 -%}
-  {%- capture engraving_price_display -%}+ {{ engraving_product.price | money }}{%- endcapture -%}
-{%- endif -%}
+{%- endunless -%}
+{%- capture engraving_price_display -%}+ {{ engraving_variant.price | money }}{%- endcapture -%}
 
 {%- unless product.tags contains 'no-engraving' -%}
 <div class="engraving-option{% unless engraving_available %} is-unavailable{% endunless %}" id="engraving-{{ block.id }}"
      data-engraving-block
-     data-engraving-variant-id="{{ engraving_variant_id }}"
+     data-product-form-id="BuyButtons-ProductForm-{{ section.id }}"
+     data-engraving-variant-id="{{ engraving_variant.id }}"
      data-engraving-price="25.00">
   <label class="engraving-option__header">
     <input type="checkbox" id="engraving-toggle-{{ block.id }}" class="visually-hidden" data-engraving-toggle {% unless engraving_available %}disabled{% endunless %}>
     <span class="engraving-option__checkbox"></span>
-    <span class="engraving-option__label">Add Engraving</span>
+    <span class="engraving-option__label">{{ 'custom.engraving.add' | t }}</span>
     {%- if engraving_available -%}
       <span class="engraving-option__price">{{ engraving_price_display }}</span>
     {%- else -%}
-      <span class="engraving-option__badge">{{ block.settings.unavailable_text | default: 'Currently Unavailable' }}</span>
+      <span class="engraving-option__badge">{% if block.settings.unavailable_text != blank %}{{ block.settings.unavailable_text }}{% else %}{{ 'custom.engraving.unavailable' | t }}{% endif %}</span>
     {%- endif -%}
   </label>
 
   <div class="engraving-option__content">
     <div class="engraving-option__input-group">
       <label for="engraving-text-{{ block.id }}">
-        Personalized Message
+        {{ 'custom.engraving.message' | t }}
         <span class="engraving-option__countdown" data-engraving-countdown>20 / 20</span>
       </label>
       <div class="engraving-option__input-wrapper">
@@ -299,40 +292,40 @@
           type="text"
           id="engraving-text-{{ block.id }}"
           class="engraving-option__input preview-font-normal"
-          placeholder="Enter your text"
+          placeholder="{{ 'custom.engraving.placeholder' | t }}"
           maxlength="20"
           data-engraving-input
         >
         <button type="button" class="engraving-option__confirm" data-engraving-confirm>
-          CONFIRM
+          {{ 'custom.engraving.confirm' | t }}
         </button>
       </div>
-      <p class="engraving-option__error" data-engraving-error>Please enter and confirm engraving text</p>
+      <p class="engraving-option__error" data-engraving-error>{{ 'custom.engraving.error' | t }}</p>
       
       <div class="engraving-font-selector">
         <div class="engraving-font-option">
           <input type="radio" name="engraving-font-{{ block.id }}" id="font-normal-{{ block.id }}" value="Normal" checked data-engraving-font>
-          <label for="font-normal-{{ block.id }}">Normal</label>
+          <label for="font-normal-{{ block.id }}">{{ 'custom.engraving.font_normal' | t }}</label>
         </div>
         <div class="engraving-font-option">
           <input type="radio" name="engraving-font-{{ block.id }}" id="font-italic-{{ block.id }}" value="Italic" data-engraving-font>
-          <label for="font-italic-{{ block.id }}">Italic</label>
+          <label for="font-italic-{{ block.id }}">{{ 'custom.engraving.font_italic' | t }}</label>
         </div>
         <div class="engraving-font-option">
           <input type="radio" name="engraving-font-{{ block.id }}" id="font-arabic-{{ block.id }}" value="Arabic" data-engraving-font>
-          <label for="font-arabic-{{ block.id }}">Arabic</label>
+          <label for="font-arabic-{{ block.id }}">{{ 'custom.engraving.font_arabic' | t }}</label>
         </div>
         <div class="engraving-font-option">
           <input type="radio" name="engraving-font-{{ block.id }}" id="font-heart-{{ block.id }}" value="Heart" data-engraving-font>
           <label for="font-heart-{{ block.id }}">
             <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" stroke="none" style="display:inline-block; vertical-align:baseline; margin-right:2px;">
               <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
-            </svg>Heart
+            </svg>{{ 'custom.engraving.font_heart' | t }}
           </label>
         </div>
       </div>
     </div>
-    <p class="engraving-option__hint">This is a mockup image. Actual product may differ slightly.</p>
+    <p class="engraving-option__hint">{{ 'custom.engraving.mockup' | t }}</p>
   </div>
 </div>
 {%- endunless -%}
@@ -552,12 +545,12 @@
       isConfirmed = state;
       if (state) {
         confirmBtn.classList.add('is-confirmed');
-        confirmBtn.textContent = 'CONFIRMED';
+        confirmBtn.textContent = {{ 'custom.engraving.confirmed' | t | json }};
         block.setAttribute('data-confirmed', 'true');
         errorEl.style.display = 'none';
       } else {
         confirmBtn.classList.remove('is-confirmed');
-        confirmBtn.textContent = 'CONFIRM';
+        confirmBtn.textContent = {{ 'custom.engraving.confirm' | t | json }};
         block.removeAttribute('data-confirmed');
       }
     }
@@ -576,8 +569,18 @@
       }
     });
 
+    // "Buy it now" / express checkout skips our add-to-cart logic, so it would send the
+    // bottle without the engraving (and without the fee). Hide it while engraving is on.
+    const syncExpressCheckout = () => {
+      document.querySelectorAll('.accelerated-checkout-block').forEach((el) => {
+        el.classList.toggle('engraving-hides-express', toggle.checked);
+      });
+    };
+    syncExpressCheckout();
+
     toggle.addEventListener('change', async () => {
       block.classList.toggle('is-active', toggle.checked);
+      syncExpressCheckout();
       const gallery = document.querySelector('media-gallery');
       const isHeart = getSelectedFont() === 'heart';
 
@@ -597,12 +600,9 @@
           }
         }
       } else {
-        // Unchecked: remove engraving from cart if it exists
-        const text = input.value.trim();
-        if (text && window.EngravingCart) {
-          await window.EngravingCart.removeEngraving(text);
-          await window.EngravingCart.refreshCartDrawer();
-        }
+        // Unchecked: only resets this form. Do NOT touch the cart — a bottle already
+        // added with this engraving still needs its fee. Orphaned fees (whose bottle
+        // was removed) are cleaned up by EngravingCart.manageEngravings().
 
         // Clear UI state
         input.value = '';
@@ -646,10 +646,10 @@
         // Toggle RTL for input field if Arabic is selected
         if (selectedFont === 'arabic') {
           input.setAttribute('dir', 'rtl');
-          input.placeholder = 'أدخل النص الخاص بك'; // Arabic for "Enter your text"
+          input.placeholder = {{ 'custom.engraving.placeholder' | t | json }};
         } else {
           input.setAttribute('dir', 'ltr');
-          input.placeholder = 'Enter your text';
+          input.placeholder = {{ 'custom.engraving.placeholder' | t | json }};
         }
 
         applyPreviewState();

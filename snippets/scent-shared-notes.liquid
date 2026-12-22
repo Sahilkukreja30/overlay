@@ -1,0 +1,28 @@
+{%- doc -%}
+  Outputs the notes two products share as a comma-separated string, e.g. "jasmine,vetiver".
+
+  @param {string} current_notes - Pipe-delimited notes of the product being viewed (see scent-note-tokens)
+  @param {product} product - The product to compare against
+{%- enddoc -%}
+{%- liquid
+  capture other_notes
+    render 'scent-note-tokens', product: product
+  endcapture
+
+  assign other_list = other_notes | split: '|'
+  assign shared = ''
+  for note in other_list
+    if note != blank
+      assign needle = '|' | append: note | append: '|'
+      if current_notes contains needle
+        if shared == blank
+          assign shared = note
+        else
+          assign shared = shared | append: ',' | append: note
+        endif
+      endif
+    endif
+  endfor
+
+  echo shared
+-%}

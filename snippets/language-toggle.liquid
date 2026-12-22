@@ -1,0 +1,107 @@
+{%- doc -%}
+  Compact language switcher (e.g. EN | AR) that uses Shopify's native localization form, so the whole
+  storefront — theme strings, translated products, collections and pages — switches language.
+  Renders nothing unless more than one language is published (Settings → Languages in the Shopify admin).
+
+  @param {string} [class] - Optional additional CSS class(es) for the form wrapper.
+  @param {string} [form_id] - Optional HTML id for the localization form (defaults to 'LanguageToggleForm').
+{%- enddoc -%}
+
+{%- if localization.available_languages.size > 1 -%}
+  {%- assign language_label = 'content.language' | t -%}
+  {%- assign toggle_form_id = form_id | default: 'LanguageToggleForm' -%}
+  {%- assign toggle_class = 'language-toggle' -%}
+  {%- if class != blank -%}
+    {%- assign toggle_class = toggle_class | append: ' ' | append: class -%}
+  {%- endif -%}
+  {%- form 'localization',
+    id: toggle_form_id,
+    class: toggle_class,
+    return_to: request.path,
+    aria-label: language_label
+  -%}
+    {%- for language in localization.available_languages -%}
+      {%- assign is_current = false -%}
+      {%- if language.iso_code == localization.language.iso_code -%}
+        {%- assign is_current = true -%}
+      {%- endif -%}
+
+      {%- if forloop.first == false -%}
+        <span class="language-toggle__divider" aria-hidden="true">|</span>
+      {%- endif -%}
+
+      <button
+        type="submit"
+        name="language_code"
+        value="{{ language.iso_code }}"
+        lang="{{ language.iso_code }}"
+        class="language-toggle__button{% if is_current %} is-active{% endif %}"
+        {% if is_current %}
+          aria-current="true"
+          disabled
+        {% endif %}
+        aria-label="{{ language.endonym_name | capitalize }}"
+      >
+        {{- language.iso_code | split: '-' | first | upcase -}}
+      </button>
+    {%- endfor -%}
+  {%- endform -%}
+{%- endif -%}
+
+{% stylesheet %}
+  .language-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-inline: var(--padding-sm, 0.5rem);
+    font-family: var(--font-body--family, inherit);
+    font-size: 0.8125rem;
+    letter-spacing: 0.08em;
+    line-height: 1;
+  }
+
+  .language-toggle__button {
+    appearance: none;
+    margin: 0;
+    padding: 0.35rem 0.1rem;
+    border: 0;
+    border-block-end: 1px solid transparent;
+    background: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    cursor: pointer;
+    opacity: 0.65;
+    transition: opacity 0.2s ease, border-color 0.2s ease;
+  }
+
+  .language-toggle__button:hover,
+  .language-toggle__button:focus-visible {
+    opacity: 1;
+  }
+
+  .language-toggle__button.is-active {
+    opacity: 1;
+    border-block-end-color: currentColor;
+    cursor: default;
+  }
+
+  .language-toggle__divider {
+    opacity: 0.4;
+  }
+
+  /* Lives in the mobile menu drawer (dark text on white). The header sits above it in the DOM and
+     forces white text on its glass background, so colour is set explicitly here. */
+  .menu-drawer .language-toggle {
+    gap: 0.75rem;
+    padding-inline: 0;
+    padding-block: var(--padding-md, 1rem);
+    font-size: 0.875rem;
+    letter-spacing: 0.14em;
+  }
+
+  .menu-drawer .language-toggle,
+  .menu-drawer .language-toggle .language-toggle__button {
+    color: #000 !important;
+  }
+{% endstylesheet %}
